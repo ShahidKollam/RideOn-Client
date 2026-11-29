@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Search, CalendarCheck, Calendar, Eye, KeyRound, Undo2, CircleX, CreditCard, X, Plus, SlidersHorizontal, Filter, CalendarDays, RotateCcw, Bike, AlertCircle, RefreshCw } from 'lucide-react'
 import { api } from '../../../lib/api'
+import { loadFilters, saveFilters, clearFilters } from '../../../lib/persistedFilters'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { DataTable } from '../../../components/ui/DataTable'
 import { StatusBadge } from '../../../components/ui/StatusBadge'
@@ -116,21 +117,27 @@ export default function BookingsPage() {
     const qc = useQueryClient()
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
-    // deep-link from dashboard late returns
-    const [page, setPage] = useState(1),
-        [limit, setLimit] = useState(10),
-        [search, setSearch] = useState(''),
-        [searchInput, setSearchInput] = useState(''),
-        [statusFilter, setStatusFilter] = useState(''),
-        [dateFrom, setDateFrom] = useState(todayYmd()),
-        [dateTo, setDateTo] = useState(todayYmd()),
-        [dateField, setDateField] = useState('pickup'), // pickup | return
-        [sortBy, setSortBy] = useState('createdAt'),
-        [sortOrder, setSortOrder] = useState('desc'),
-        [lateOnly, setLateOnly] = useState(() => searchParams.get('late') === '1'),
-        [campusId, setCampusId] = useState(''),
+    // deep-link from dashboard late returns; otherwise restore short-lived filters (~30 min)
+    const lateDeepLink = searchParams.get('late') === '1'
+    const savedFilters = !lateDeepLink ? loadFilters('bookings') : null
+    const [page, setPage] = useState(() => savedFilters?.page ?? 1),
+        [limit, setLimit] = useState(() => savedFilters?.limit ?? 10),
+        [search, setSearch] = useState(() => savedFilters?.search ?? ''),
+        [searchInput, setSearchInput] = useState(() => savedFilters?.searchInput ?? savedFilters?.search ?? ''),
+        [statusFilter, setStatusFilter] = useState(() => savedFilters?.statusFilter ?? ''),
+        [dateFrom, setDateFrom] = useState(() =>
+            savedFilters && 'dateFrom' in savedFilters ? savedFilters.dateFrom : todayYmd()
+        ),
+        [dateTo, setDateTo] = useState(() =>
+            savedFilters && 'dateTo' in savedFilters ? savedFilters.dateTo : todayYmd()
+        ),
+        [dateField, setDateField] = useState(() => savedFilters?.dateField ?? 'pickup'), // pickup | return
+        [sortBy, setSortBy] = useState(() => savedFilters?.sortBy ?? 'createdAt'),
+        [sortOrder, setSortOrder] = useState(() => savedFilters?.sortOrder ?? 'desc'),
+        [lateOnly, setLateOnly] = useState(() => (lateDeepLink ? true : Boolean(savedFilters?.lateOnly))),
+        [campusId, setCampusId] = useState(() => savedFilters?.campusId ?? ''),
         [activeKpi, setActiveKpi] = useState(() =>
-            searchParams.get('late') === '1' ? 'late' : null
+            lateDeepLink ? 'late' : savedFilters?.activeKpi ?? null
         )
     // Advanced filter drawer (draft vs applied — close without Apply does not change results)
     const [filterOpen, setFilterOpen] = useState(false)
@@ -163,6 +170,39 @@ export default function BookingsPage() {
     })()
 
     const advancedFilterCount = (lateOnly ? 1 : 0) + (campusId ? 1 : 0)
+
+    // Persist list filters briefly so back-navigation keeps them (~30 min TTL)
+    useEffect(() => {
+        saveFilters('bookings', {
+            page,
+            limit,
+            search,
+            searchInput,
+            statusFilter,
+            dateFrom,
+            dateTo,
+            dateField,
+            sortBy,
+            sortOrder,
+            lateOnly,
+            campusId,
+            activeKpi,
+        })
+    }, [
+        page,
+        limit,
+        search,
+        searchInput,
+        statusFilter,
+        dateFrom,
+        dateTo,
+        dateField,
+        sortBy,
+        sortOrder,
+        lateOnly,
+        campusId,
+        activeKpi,
+    ])
 
     const openFilters = () => {
         setDraftLateOnly(lateOnly)
@@ -826,6 +866,7 @@ export default function BookingsPage() {
                                     type="button"
                                     className="text-sm font-medium text-[var(--color-primary)]"
                                     onClick={() => {
+                                        clearFilters('bookings')
                                         setSearch('')
                                         setSearchInput('')
                                         setStatusFilter('')
@@ -833,6 +874,8 @@ export default function BookingsPage() {
                                         setCampusId('')
                                         setDateFrom('')
                                         setDateTo('')
+                                        setDateField('pickup')
+                                        setActiveKpi(null)
                                         setMobileDateOpen(false)
                                         setMobileStatusOpen(false)
                                         setPage(1)

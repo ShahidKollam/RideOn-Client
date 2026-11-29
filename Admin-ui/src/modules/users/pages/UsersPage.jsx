@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Search,
@@ -10,6 +10,7 @@ import {
   BadgeCheck,
 } from 'lucide-react';
 import { api } from '../../../lib/api';
+import { loadFilters, saveFilters, clearFilters } from '../../../lib/persistedFilters';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { MobileList, MobileCard } from '../../../components/ui/MobileList';
 import { MobileListSkeleton } from '../../../components/ui/Skeleton';
@@ -64,14 +65,27 @@ async function fetchUserTotal(params = {}) {
 export default function UsersPage() {
   const { hasPermission } = useAuth();
   const toast = useToast();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
-  const [search, setSearch] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [isVerifiedFilter, setIsVerifiedFilter] = useState('');
+  const savedFilters = loadFilters('users');
+  const [page, setPage] = useState(() => savedFilters?.page ?? 1);
+  const [limit, setLimit] = useState(() => savedFilters?.limit ?? 10);
+  const [search, setSearch] = useState(() => savedFilters?.search ?? '');
+  const [searchInput, setSearchInput] = useState(() => savedFilters?.searchInput ?? savedFilters?.search ?? '');
+  const [statusFilter, setStatusFilter] = useState(() => savedFilters?.statusFilter ?? '');
+  const [isVerifiedFilter, setIsVerifiedFilter] = useState(() => savedFilters?.isVerifiedFilter ?? '');
   const [selected, setSelected] = useState(null);
-  const [activeKpi, setActiveKpi] = useState(null);
+  const [activeKpi, setActiveKpi] = useState(() => savedFilters?.activeKpi ?? null);
+
+  useEffect(() => {
+    saveFilters('users', {
+      page,
+      limit,
+      search,
+      searchInput,
+      statusFilter,
+      isVerifiedFilter,
+      activeKpi,
+    });
+  }, [page, limit, search, searchInput, statusFilter, isVerifiedFilter, activeKpi]);
 
   const { data, isLoading, error, refetch } = useUsers({
     page,

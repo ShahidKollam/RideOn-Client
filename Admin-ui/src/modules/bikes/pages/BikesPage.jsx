@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Search, Bike, Eye, Pencil, Trash2, Wrench, Plus, CircleCheck, CircleDot, AlertTriangle } from 'lucide-react';
 import { api } from '../../../lib/api';
+import { loadFilters, saveFilters, clearFilters } from '../../../lib/persistedFilters';
 import { PageHeader } from '../../../components/ui/PageHeader';
 import { DataTable } from '../../../components/ui/DataTable';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
@@ -57,12 +58,17 @@ export default function BikesPage() {
   const { hasPermission } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
-  const [search, setSearch] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const savedFilters = loadFilters('bikes');
+  const [page, setPage] = useState(() => savedFilters?.page ?? 1);
+  const [limit, setLimit] = useState(() => savedFilters?.limit ?? 10);
+  const [search, setSearch] = useState(() => savedFilters?.search ?? '');
+  const [searchInput, setSearchInput] = useState(() => savedFilters?.searchInput ?? savedFilters?.search ?? '');
+  const [statusFilter, setStatusFilter] = useState(() => savedFilters?.statusFilter ?? '');
   const [selected, setSelected] = useState(null);
+
+  useEffect(() => {
+    saveFilters('bikes', { page, limit, search, searchInput, statusFilter });
+  }, [page, limit, search, searchInput, statusFilter]);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
   const [newStatus, setNewStatus] = useState('AVAILABLE');
@@ -492,7 +498,6 @@ export default function BikesPage() {
       </div>
       </Card>
 
-      {/* Detail Drawer */}
       <Drawer
         open={!!selected}
         onClose={() => setSelected(null)}
@@ -558,251 +563,63 @@ export default function BikesPage() {
                   : null,
               ],
               ['Campus', selected.campus?.name || selected.campusName],
-              ['Active', selected.isActive === false ? 'No' : 'Yes'],
-            ].map(([l, v]) => (
-              <div
-                key={l}
-                className="flex justify-between gap-4 border-b border-token pb-2"
-              >
-                <span className="text-muted">{l}</span>
-                <span className="font-medium text-primary-token text-right">
-                  {v ?? '—'}
-                </span>
-              </div>
-            ))}
+              ['Created', selected.createdAt ? new Date(selected.createdAt).toLocaleString() : null],
+            ].map(([label, val]) =>
+              val != null && val !== '' ? (
+                <div key={label} className="flex justify-between gap-4 border-b border-token pb-2">
+                  <span className="text-muted">{label}</span>
+                  <span className="text-primary-token font-medium text-right">{String(val)}</span>
+                </div>
+              ) : null
+            )}
           </div>
         )}
       </Drawer>
 
-      {/* Create / Edit Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={() => {
-          if (!saveMut.isPending) {
-            setModalOpen(false);
-            setEditing(null);
-            setFormError('');
-          }
-        }}
-        title={editing ? 'Edit Bike' : 'Add Bike'}
-        description={
-          editing
-            ? 'Update bike details. Registration and campus cannot be changed.'
-            : 'Register a new bike in the RideOn fleet.'
-        }
-        size="lg"
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => setModalOpen(false)}
-              disabled={saveMut.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              loading={saveMut.isPending}
-              onClick={handleSubmit}
-            >
-              {editing ? 'Save changes' : 'Create bike'}
-            </Button>
-          </>
-        }
-      >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {formError && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-danger">
-              {formError}
-            </div>
-          )}
-
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit bike' : 'Add bike'}>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {formError && <p className="text-sm text-red-500">{formError}</p>}
           {!editing && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-secondary mb-1.5">
-                  Campus ID <span className="text-danger">*</span>
-                </label>
-                <Input
-                  value={form.campusId}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, campusId: e.target.value }))
-                  }
-                  placeholder="clx…"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-secondary mb-1.5">
-                  Registration No. <span className="text-danger">*</span>
-                </label>
-                <Input
-                  value={form.registrationNumber}
-                  onChange={(e) =>
-                    setForm((f) => ({
-                      ...f,
-                      registrationNumber: e.target.value,
-                    }))
-                  }
-                  placeholder="MH12AB1234"
-                  required
-                />
-              </div>
-            </div>
+            <>
+              <Input label="Campus ID" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })} required />
+              <Input label="Registration number" value={form.registrationNumber} onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })} required />
+            </>
           )}
-
-          <div>
-            <label className="block text-sm font-medium text-secondary mb-1.5">
-              Bike Number <span className="text-muted font-normal">(optional)</span>
-            </label>
-            <Input
-              value={form.bikeNumber}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, bikeNumber: e.target.value }))
-              }
-              placeholder="RO-001"
-            />
-            <p className="mt-1 text-xs text-muted">Human-readable ID. Must be unique if set.</p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-secondary mb-1.5">
-              Name
-            </label>
-            <Input
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              placeholder="Honda Activa 6G"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1.5">
-                Brand
-              </label>
-              <Input
-                value={form.brand}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, brand: e.target.value }))
-                }
-                placeholder="Honda"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1.5">
-                Model
-              </label>
-              <Input
-                value={form.model}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, model: e.target.value }))
-                }
-                placeholder="Activa 6G"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1.5">
-                Year
-              </label>
-              <Input
-                type="number"
-                min="1990"
-                max="2100"
-                value={form.year}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, year: e.target.value }))
-                }
-                placeholder="2024"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1.5">
-                Color
-              </label>
-              <Input
-                value={form.color}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, color: e.target.value }))
-                }
-                placeholder="Pearl White"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-1.5">
-                Odometer (km)
-              </label>
-              <Input
-                type="number"
-                min="0"
-                value={form.currentOdometer}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    currentOdometer: parseFloat(e.target.value) || 0,
-                  }))
-                }
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-secondary mb-1.5">
-              Image URLs
-            </label>
-            <Input
-              value={form.imageUrls}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, imageUrls: e.target.value }))
-              }
-              placeholder="https://… (comma-separated)"
-            />
-            <p className="mt-1 text-xs text-muted">
-              Optional. Separate multiple URLs with commas.
-            </p>
+          <Input label="Bike number" value={form.bikeNumber} onChange={(e) => setForm({ ...form, bikeNumber: e.target.value })} />
+          <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <Input label="Brand" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
+          <Input label="Model" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
+          <Input label="Year" type="number" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} />
+          <Input label="Color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
+          <Input label="Odometer" type="number" value={form.currentOdometer} onChange={(e) => setForm({ ...form, currentOdometer: e.target.value })} />
+          <Input label="Image URLs (comma-separated)" value={form.imageUrls} onChange={(e) => setForm({ ...form, imageUrls: e.target.value })} />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" disabled={saveMut.isPending}>{saveMut.isPending ? 'Saving…' : 'Save'}</Button>
           </div>
         </form>
       </Modal>
 
-      {/* Status Modal */}
-      <Modal
-        open={!!statusTarget}
-        onClose={() => setStatusTarget(null)}
-        title="Change bike status"
-        description={statusTarget?.name || statusTarget?.registrationNumber}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setStatusTarget(null)}>
-              Cancel
-            </Button>
+      <Modal open={!!statusTarget} onClose={() => setStatusTarget(null)} title="Change status">
+        <div className="space-y-3">
+          <Select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}>
+            <option value="AVAILABLE">Available</option>
+            <option value="IN_USE">In Use</option>
+            <option value="MAINTENANCE">Maintenance</option>
+            <option value="DISABLED">Disabled</option>
+            <option value="RETIRED">Retired</option>
+          </Select>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setStatusTarget(null)}>Cancel</Button>
             <Button
               variant="primary"
-              loading={statusMut.isPending}
-              onClick={() =>
-                statusMut.mutate({ id: statusTarget.id, status: newStatus })
-              }
+              disabled={statusMut.isPending}
+              onClick={() => statusMut.mutate({ id: statusTarget.id, status: newStatus })}
             >
-              Update status
+              Update
             </Button>
-          </>
-        }
-      >
-        <Select
-          value={newStatus}
-          onChange={(e) => setNewStatus(e.target.value)}
-          className="w-full"
-        >
-          <option value="AVAILABLE">Available</option>
-          <option value="IN_USE">In Use</option>
-          <option value="MAINTENANCE">Maintenance</option>
-          <option value="DISABLED">Disabled</option>
-          <option value="RETIRED">Retired</option>
-        </Select>
+          </div>
+        </div>
       </Modal>
 
       <ConfirmDialog
@@ -810,7 +627,7 @@ export default function BikesPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => deleteMut.mutate(deleteTarget.id)}
         title="Delete bike?"
-        description={`Are you sure you want to delete "${deleteTarget?.name || deleteTarget?.registrationNumber}"? This will soft-delete the bike (isActive = false).`}
+        description={`Delete ${deleteTarget?.name || deleteTarget?.registrationNumber}? This will soft-delete the bike (isActive = false).`}
         confirmLabel="Delete Bike"
         loading={deleteMut.isPending}
       />
