@@ -2,13 +2,10 @@ import { sendEmail } from '../config/brevo.js'
 import { config } from '../config/env.js'
 import ApiError from '../utils/ApiError.js'
 
-const escapeHtml = (value) =>
-    String(value ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, '&#039;')
+const escapeHtml = (value) => {
+    const map = { '&': 'amp;', '<': 'lt;', '>': 'gt;', '"': 'quot;', "'": '#039;' }
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => '&' + map[ch] + ';')
+}
 
 const formatDateTime = (value) =>
     new Intl.DateTimeFormat('en-IN', {
@@ -135,7 +132,7 @@ ${emailLogoHeader()}
     </table>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border:1px solid #dce7f8;border-radius:12px;padding:0 16px;">
-      <tr><td colspan="2" style="padding:16px 0 7px;font-size:17px;font-weight:700;color:#14213d;">Pickup & return</td></tr>
+      <tr><td colspan="2" style="padding:16px 0 7px;font-size:17px;font-weight:700;color:#14213d;">Pickup and return</td></tr>
       ${row('Pickup', escapeHtml(pickup))}
       ${row('Return', escapeHtml(returnTime))}
     </table>
