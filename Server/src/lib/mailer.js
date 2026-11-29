@@ -4,10 +4,10 @@ import ApiError from '../utils/ApiError.js'
 
 const escapeHtml = (value) =>
     String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
         .replace(/'/g, '&#039;')
 
 const formatDateTime = (value) =>
@@ -135,7 +135,7 @@ ${emailLogoHeader()}
     </table>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border:1px solid #dce7f8;border-radius:12px;padding:0 16px;">
-      <tr><td colspan="2" style="padding:16px 0 7px;font-size:17px;font-weight:700;color:#14213d;">Pickup &amp; return</td></tr>
+      <tr><td colspan="2" style="padding:16px 0 7px;font-size:17px;font-weight:700;color:#14213d;">Pickup & return</td></tr>
       ${row('Pickup', escapeHtml(pickup))}
       ${row('Return', escapeHtml(returnTime))}
     </table>
@@ -150,8 +150,12 @@ ${emailLogoHeader()}
       <strong>Heads up:</strong> Returning the bike after the scheduled return time may attract late charges. Extra KM charges and any applicable late charges are calculated when the bike is returned.
     </div>
 
-    <p style="margin:24px 0 0;font-size:14px;line-height:22px;color:#5b6982;">
-      Please carry your required driving licence or ID when collecting the bike.
+    <div style="margin-top:20px;padding:16px;border-radius:10px;background:#fff8e9;border:1px solid #f8dfac;font-size:14px;line-height:22px;color:#7a5200;">
+      <strong>Driving licence:</strong> Please bring your full (approved) driving licence when collecting the bike.
+      Learner / provisional licences are <strong>not accepted</strong> for RideOn bookings.
+    </div>
+    <p style="margin:16px 0 0;font-size:14px;line-height:22px;color:#5b6982;">
+      Please also carry a valid ID when collecting the bike.
     </p>
     <p style="margin:24px 0 0;font-size:15px;font-weight:700;">
       Thank you for choosing RideOn 🏍️<br>
@@ -403,14 +407,14 @@ export const sendRideCompletedFeedbackEmail = async ({ booking } = {}) => {
                 <tr>
                   <td style="padding:0 10px 10px 0;">
                     <a href="${feedbackMailto}"
-                       style="display:inline-block;background:#1677d2;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 20px;border-radius:10px;">
+                       style="display:inline-block;background:#1677d2;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:12px 20px;border-radius:8px;">
                       Share feedback
                     </a>
                   </td>
                   <td style="padding:0 0 10px 0;">
-                    <a href="${reviewUrl}" target="_blank" rel="noopener noreferrer"
-                       style="display:inline-block;background:#ffffff;color:#1677d2;text-decoration:none;font-size:14px;font-weight:700;padding:12px 20px;border-radius:10px;border:1px solid #cfe0f7;">
-                      Visit RideOn
+                    <a href="${reviewUrl}"
+                       style="display:inline-block;background:#ffffff;color:#1677d2;text-decoration:none;font-size:14px;font-weight:700;padding:12px 20px;border-radius:8px;border:1px solid #d0e4ff;">
+                      Book again
                     </a>
                   </td>
                 </tr>
@@ -419,11 +423,9 @@ export const sendRideCompletedFeedbackEmail = async ({ booking } = {}) => {
           </tr>
           <tr>
             <td style="padding:8px 36px 28px;">
-              <p style="margin:0;font-size:15px;line-height:24px;color:#475467;">
-                Until the next ride — stay safe, ride easy, and know the RideOn team is cheering you on.
-              </p>
-              <p style="margin:14px 0 0;font-size:15px;line-height:24px;color:#14213d;font-weight:700;">
-                — Team RideOn
+              <p style="margin:0;font-size:14px;line-height:22px;color:#667085;">
+                See you on the road,<br>
+                <strong style="color:#14213d;">The RideOn Team</strong>
               </p>
             </td>
           </tr>
@@ -437,7 +439,8 @@ export const sendRideCompletedFeedbackEmail = async ({ booking } = {}) => {
 
     await sendEmail({
         to: toEmail,
-        subject: `Thanks for riding with RideOn${bookingNumber ? ` — ${booking.bookingNumber}` : ''}`,
+        subject: 'Thanks for riding with RideOn — how was your trip?',
         html,
     })
+    return { success: true }
 }
