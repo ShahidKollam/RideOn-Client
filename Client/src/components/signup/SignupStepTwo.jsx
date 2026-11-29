@@ -352,6 +352,27 @@ export default function SignupStepTwo({
                         <p className="mt-1.5 text-xs text-slate-500">
                             Format check only — this does not verify that the licence is genuine or valid for two-wheelers.
                         </p>
+
+                        <div
+                            role="note"
+                            className="mt-3 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-5 text-amber-950"
+                        >
+                            <span
+                                className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs font-bold text-amber-900"
+                                aria-hidden="true"
+                            >
+                                !
+                            </span>
+                            <div>
+                                <p className="font-semibold text-amber-950">
+                                    Learner's licence not accepted
+                                </p>
+                                <p className="mt-0.5 text-amber-900/90">
+                                    Only a full (approved) driving licence can be used to book.
+                                    Learner / provisional licences are not valid for RideOn rentals.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
                     <div className="flex items-start gap-3 pt-1">
@@ -421,48 +442,44 @@ export default function SignupStepTwo({
                                 'env(safe-area-inset-bottom, 0px)',
                         }}
                     >
-                        <div className="shrink-0 border-b border-slate-100 px-5 py-4">
-                            <h2
+                        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                            <h3
                                 id="department-modal-title"
                                 className="text-base font-bold text-rideon-dark"
                             >
-                                Select your department
-                            </h2>
+                                Select department
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setDeptOpen(false)}
+                                className="text-sm font-semibold text-rideon-blue"
+                            >
+                                Close
+                            </button>
                         </div>
 
-                        <div
-                            className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-                            style={{
-                                WebkitOverflowScrolling: 'touch',
-                            }}
-                        >
-                            <ul className="py-1">
-                                {departments.map((department) => {
-                                    const selected =
-                                        values.department === department
-
-                                    return (
-                                        <li key={department}>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    selectDepartment(
-                                                        department,
-                                                    )
-                                                }
-                                                className={cn(
-                                                    'flex w-full items-center px-5 py-3.5 text-left text-sm transition-colors',
-                                                    selected
-                                                        ? 'bg-rideon-blue/10 font-semibold text-rideon-blue'
-                                                        : 'text-rideon-dark hover:bg-slate-50 active:bg-slate-100',
-                                                )}
-                                            >
-                                                {department}
-                                            </button>
-                                        </li>
-                                    )
-                                })}
-                            </ul>
+                        <div className="flex-1 overflow-y-auto overscroll-contain px-2 py-2">
+                            {departments.map((department) => {
+                                const selected =
+                                    values.department === department
+                                return (
+                                    <button
+                                        key={department}
+                                        type="button"
+                                        onClick={() =>
+                                            selectDepartment(department)
+                                        }
+                                        className={cn(
+                                            'flex w-full items-center rounded-lg px-3 py-3 text-left text-sm transition-colors',
+                                            selected
+                                                ? 'bg-rideon-blue/10 font-semibold text-rideon-blue'
+                                                : 'text-rideon-dark hover:bg-slate-50',
+                                        )}
+                                    >
+                                        {department}
+                                    </button>
+                                )
+                            })}
                         </div>
                     </div>
                 </div>
