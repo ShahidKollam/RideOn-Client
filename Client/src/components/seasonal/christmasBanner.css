@@ -1,0 +1,336 @@
+/* Isolated Christmas banner styles — do not import into global theme */
+
+.xmas-banner {
+  position: relative;
+  z-index: 110;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(105deg, #9b1b1b 0%, #c41e3a 35%, #e63946 55%, #b91c1c 100%);
+  color: #fff;
+  box-shadow:
+    0 2px 12px rgba(153, 27, 27, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.xmas-banner--fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.xmas-banner__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 68px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.55rem 2.75rem 0.55rem 1rem;
+}
+
+.xmas-banner__decor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xmas-banner__content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.85rem;
+  text-align: center;
+  min-width: 0;
+}
+
+.xmas-banner__heading {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.xmas-banner__heading-accent {
+  color: #fde68a;
+  margin-right: 0.15rem;
+}
+
+.xmas-banner__divider {
+  display: none;
+  width: 1px;
+  height: 1.1rem;
+  background: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.xmas-banner__message {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 42rem;
+}
+
+.xmas-banner__close {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.xmas-banner__close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.xmas-banner__close:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 2px;
+}
+
+.xmas-banner__close:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+.xmas-banner__sprite {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.xmas-banner__sprite--left-tree {
+  left: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.35rem;
+  opacity: 0.95;
+}
+
+.xmas-banner__sprite--left-gift {
+  left: 2rem;
+  bottom: 0.2rem;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.xmas-banner__sprite--right-gift {
+  right: 2.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.15rem;
+  opacity: 0.95;
+}
+
+.xmas-banner__sprite--right-tree {
+  right: 4.1rem;
+  bottom: 0.15rem;
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.xmas-banner__sprite--snowman {
+  left: 3.4rem;
+  top: 0.2rem;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.xmas-banner__snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xmas-banner__flake {
+  position: absolute;
+  top: -12px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.55rem;
+  opacity: 0.75;
+  animation: xmas-fall linear infinite;
+  will-change: transform;
+}
+
+@keyframes xmas-fall {
+  0% {
+    transform: translateY(-8px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  92% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(90px) translateX(12px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes xmas-shimmer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.xmas-banner__heading-accent {
+  animation: xmas-shimmer 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-banner__flake,
+  .xmas-banner__heading-accent {
+    animation: none !important;
+  }
+}
+
+@media (min-width: 640px) {
+  .xmas-banner__inner {
+    min-height: 72px;
+    padding: 0.6rem 3rem 0.6rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .xmas-banner__divider {
+    display: block;
+  }
+
+  .xmas-banner__heading {
+    font-size: 1.25rem;
+  }
+
+  .xmas-banner__message {
+    font-size: 0.875rem;
+    text-align: left;
+  }
+
+  .xmas-banner__content {
+    flex-wrap: nowrap;
+    text-align: left;
+  }
+
+  .xmas-banner__sprite--left-tree {
+    left: 0.75rem;
+    font-size: 1.55rem;
+  }
+
+  .xmas-banner__sprite--left-gift {
+    left: 2.6rem;
+    font-size: 1.05rem;
+  }
+
+  .xmas-banner__sprite--snowman {
+    left: 4.2rem;
+    font-size: 0.95rem;
+  }
+
+  .xmas-banner__sprite--right-gift {
+    right: 3.2rem;
+    font-size: 1.25rem;
+  }
+
+  .xmas-banner__sprite--right-tree {
+    right: 5rem;
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .xmas-banner__inner {
+    min-height: 76px;
+  }
+
+  .xmas-banner__heading {
+    font-size: 1.35rem;
+  }
+
+  .xmas-banner__message {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .xmas-banner__inner {
+    min-height: 96px;
+    padding: 0.65rem 2.5rem 0.65rem 0.75rem;
+  }
+
+  .xmas-banner__content {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .xmas-banner__heading {
+    font-size: 1.05rem;
+  }
+
+  .xmas-banner__message {
+    font-size: 0.72rem;
+    line-height: 1.4;
+    padding: 0 0.25rem;
+  }
+
+  .xmas-banner__sprite--left-tree {
+    left: 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  .xmas-banner__sprite--left-gift,
+  .xmas-banner__sprite--snowman,
+  .xmas-banner__sprite--right-tree {
+    display: none;
+  }
+
+  .xmas-banner__sprite--right-gift {
+    right: 2.35rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .xmas-banner__inner {
+    min-height: 100px;
+    padding-left: 0.5rem;
+    padding-right: 2.25rem;
+  }
+
+  .xmas-banner__heading {
+    font-size: 0.98rem;
+  }
+
+  .xmas-banner__message {
+    font-size: 0.68rem;
+  }
+}
