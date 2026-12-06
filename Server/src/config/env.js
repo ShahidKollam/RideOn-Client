@@ -39,6 +39,12 @@ export const config = {
     corsOrigins: process.env.CORS_ORIGINS
         ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean)
         : [],
+
+    // Cloudinary (licence images) — optional until configured; upload endpoints require these
+    cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || '',
+    cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || '',
+    cloudinaryLicenseFolder: process.env.CLOUDINARY_LICENSE_FOLDER || 'rideon/licenses',
 }
 
 if (!config.jwtSecret || !config.jwtRefreshSecret || !config.databaseUrl) {
