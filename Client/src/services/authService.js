@@ -60,3 +60,8 @@ export function uploadLicenseDocuments({ front, back }) {
     form.append('back', back)
     return apiClient.post('/driving-licenses/documents', form)
 }
+
+/** Full profile including campus and driving licence documents. */
+export function getMyProfile() {
+    return apiClient.get('/users/profile')
+}
