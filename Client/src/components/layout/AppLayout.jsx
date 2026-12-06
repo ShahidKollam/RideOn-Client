@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
@@ -8,22 +8,31 @@ import ChristmasBanner from '@/components/seasonal/ChristmasBanner'
 export default function AppLayout() {
     const { pathname } = useLocation()
     const isHome = pathname === '/'
-    const [bannerVisible, setBannerVisible] = useState(false)
+    const [offset, setOffset] = useState(0)
 
-    const handleBannerVisibility = useCallback((visible) => {
-        setBannerVisible(visible)
+    useEffect(() => {
+        const read = () => {
+            const raw = getComputedStyle(document.documentElement)
+                .getPropertyValue('--rideon-xmas-offset')
+                .trim()
+            const n = parseInt(raw, 10)
+            setOffset(Number.isFinite(n) ? n : 0)
+        }
+        read()
+        const id = setInterval(read, 200)
+        return () => clearInterval(id)
     }, [])
 
     return (
         <div className="min-h-screen bg-white">
             {/* Seasonal Christmas banner — isolated; renders nothing when off/expired/dismissed */}
-            <ChristmasBanner onVisibilityChange={handleBannerVisibility} />
+            <ChristmasBanner />
 
-            {/* Spacer keeps layout clear of the fixed banner */}
-            {bannerVisible && (
+            {/* Spacer keeps page content clear of the fixed banner */}
+            {offset > 0 && (
                 <div
                     className="w-full shrink-0"
-                    style={{ height: 'var(--rideon-xmas-offset, 0px)' }}
+                    style={{ height: offset }}
                     aria-hidden="true"
                 />
             )}
