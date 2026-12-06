@@ -7,7 +7,7 @@ import SignupStepTwo from '@/components/signup/SignupStepTwo'
 import { useAuth } from '@/context/AuthContext'
 import { useToast } from '@/context/ToastContext'
 import { getApiErrorMessage } from '@/lib/apiClient'
-import { completeProfile } from '@/services/authService'
+import { completeProfile, uploadLicenseDocuments } from '@/services/authService'
 
 const initialValues = {
     mobileNumber: '',
@@ -16,10 +16,15 @@ const initialValues = {
     yearOfStudy: '',
     licenseNumber: '',
     acceptedTerms: false,
+    licenseFrontFile: null,
+    licenseBackFile: null,
+    licenseFrontPreview: null,
+    licenseBackPreview: null,
 }
 
 const mobilePattern = /^[6-9]\d{9}$/
-// const licensePattern = /^[A-Z]{2}[0-9]{2}[\s-]?[0-9A-Z]{4,13}$/i
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp'])
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 function normalizeLicense(raw) {
     return String(raw || '').trim().toUpperCase()
@@ -42,6 +47,17 @@ function isPlausibleIndianDl(raw) {
     return 'This does not look like a common Indian driving licence format. Please double-check the number.'
 }
 
+function validateImageFile(file, label) {
+    if (!file) return `${label} of your licence is required.`
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+        return `${label} must be a JPG, PNG, or WebP image.`
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+        return `${label} must be 2 MB or smaller.`
+    }
+    return null
+}
+
 function validateProfile(values) {
     const errors = {}
 
@@ -51,12 +67,16 @@ function validateProfile(values) {
         errors.mobileNumber = 'Enter a valid 10-digit Indian mobile number.'
     }
 
-    // Hostel, department, year of study — optional for general customers
-
     const licenseError = isPlausibleIndianDl(values.licenseNumber)
     if (licenseError) {
         errors.licenseNumber = licenseError
     }
+
+    const frontError = validateImageFile(values.licenseFrontFile, 'Front')
+    if (frontError) errors.licenseFrontFile = frontError
+
+    const backError = validateImageFile(values.licenseBackFile, 'Back')
+    if (backError) errors.licenseBackFile = backError
 
     if (!values.acceptedTerms) {
         errors.acceptedTerms = 'You must accept the terms to continue.'
@@ -79,7 +99,32 @@ export default function ProfilePage() {
         }
     }, [navigate, user?.onboardingStatus])
 
+    useEffect(() => {
+        return () => {
+            if (values.licenseFrontPreview) URL.revokeObjectURL(values.licenseFrontPreview)
+            if (values.licenseBackPreview) URL.revokeObjectURL(values.licenseBackPreview)
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
     const updateValue = (field, value) => {
+        if (field === 'licenseFrontFile' || field === 'licenseBackFile') {
+            const previewKey =
+                field === 'licenseFrontFile' ? 'licenseFrontPreview' : 'licenseBackPreview'
+            setValues((current) => {
+                if (current[previewKey]) URL.revokeObjectURL(current[previewKey])
+                const preview = value ? URL.createObjectURL(value) : null
+                return { ...current, [field]: value, [previewKey]: preview }
+            })
+            setErrors((current) => {
+                if (!current[field]) return current
+                const next = { ...current }
+                delete next[field]
+                return next
+            })
+            return
+        }
+
         setValues((current) => ({
             ...current,
             [field]: value,
@@ -87,7 +132,6 @@ export default function ProfilePage() {
 
         setErrors((current) => {
             if (!current[field]) return current
-
             const next = { ...current }
             delete next[field]
             return next
@@ -101,17 +145,21 @@ export default function ProfilePage() {
         setErrors(nextErrors)
 
         if (Object.keys(nextErrors).length > 0) {
-            // Show toast so user knows why nothing happened
             showToast({
                 type: 'error',
                 title: 'Please fix the errors',
                 description: 'Some required fields are missing or invalid.',
             })
 
-            // Scroll to the first error field
             const firstErrorField = Object.keys(nextErrors)[0]
-            const el = document.getElementById(firstErrorField) || 
-                       document.getElementById(`${firstErrorField}-error`)
+            const el =
+                document.getElementById(
+                    firstErrorField === 'licenseFrontFile'
+                        ? 'licenseFront'
+                        : firstErrorField === 'licenseBackFile'
+                          ? 'licenseBack'
+                          : firstErrorField,
+                ) || document.getElementById(`${firstErrorField}-error`)
             if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' })
             }
@@ -135,6 +183,11 @@ export default function ProfilePage() {
 
             const response = await completeProfile(payload)
 
+            await uploadLicenseDocuments({
+                front: values.licenseFrontFile,
+                back: values.licenseBackFile,
+            })
+
             updateUser({
                 ...user,
                 ...response.data?.data,
@@ -144,7 +197,7 @@ export default function ProfilePage() {
             showToast({
                 type: 'success',
                 title: 'Profile completed',
-                description: 'Your RideOn account is ready.',
+                description: 'Your RideOn account is ready. Licence photos uploaded.',
             })
 
             navigate('/', { replace: true })
@@ -203,6 +256,7 @@ export default function ProfilePage() {
                                         </h2>
                                         <p className="mt-1 text-sm leading-6 text-slate-500">
                                             Phone and driving licence details help us verify riders at pickup.
+                                            Front and back photos of your licence are required.
                                         </p>
                                     </div>
                                 </div>
