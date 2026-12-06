@@ -43,11 +43,14 @@ const FLAKES = [
   { left: '94%', delay: '2.4s', duration: '9.5s', size: '0.58rem' },
 ]
 
+const NAV_OFFSET_STYLE_ID = 'rideon-xmas-nav-offset'
+
 /**
  * Premium, temporary Christmas greeting banner.
  * Isolated seasonal component — when disabled / expired / dismissed renders nothing.
+ * Injects a tiny style tag to offset the fixed Navbar without modifying Navbar.jsx.
  */
-export default function ChristmasBanner({ onVisibilityChange }) {
+export default function ChristmasBanner() {
   const [visible, setVisible] = useState(false)
   const bannerRef = useRef(null)
 
@@ -56,14 +59,11 @@ export default function ChristmasBanner({ onVisibilityChange }) {
     setVisible(show)
   }, [])
 
-  useEffect(() => {
-    onVisibilityChange?.(visible)
-  }, [visible, onVisibilityChange])
-
-  /* Publish banner height so fixed Navbar / spacer can offset */
+  /* Fixed banner + dynamic Navbar offset via injected stylesheet (no Navbar edits) */
   useEffect(() => {
     if (!visible) {
-      document.documentElement.style.setProperty('--rideon-xmas-offset', '0px')
+      document.getElementById(NAV_OFFSET_STYLE_ID)?.remove()
+      document.documentElement.style.removeProperty('--rideon-xmas-offset')
       return undefined
     }
 
@@ -71,8 +71,21 @@ export default function ChristmasBanner({ onVisibilityChange }) {
     if (!el) return undefined
 
     const publish = () => {
-      const h = el.getBoundingClientRect().height
-      document.documentElement.style.setProperty('--rideon-xmas-offset', `${Math.ceil(h)}px`)
+      const h = Math.ceil(el.getBoundingClientRect().height)
+      document.documentElement.style.setProperty('--rideon-xmas-offset', `${h}px`)
+      let styleEl = document.getElementById(NAV_OFFSET_STYLE_ID)
+      if (!styleEl) {
+        styleEl = document.createElement('style')
+        styleEl.id = NAV_OFFSET_STYLE_ID
+        document.head.appendChild(styleEl)
+      }
+      // Offset fixed site header so it sits below the banner
+      styleEl.textContent = `
+        header.fixed,
+        header[class*="fixed"] {
+          top: var(--rideon-xmas-offset, 0px) !important;
+        }
+      `
     }
 
     publish()
@@ -83,7 +96,8 @@ export default function ChristmasBanner({ onVisibilityChange }) {
     return () => {
       ro?.disconnect()
       window.removeEventListener('resize', publish)
-      document.documentElement.style.setProperty('--rideon-xmas-offset', '0px')
+      document.getElementById(NAV_OFFSET_STYLE_ID)?.remove()
+      document.documentElement.style.removeProperty('--rideon-xmas-offset')
     }
   }, [visible])
 
