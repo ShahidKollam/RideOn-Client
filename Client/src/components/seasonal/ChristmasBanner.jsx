@@ -147,7 +147,7 @@ export default function ChristmasBanner({ onVisibilityChange }) {
             </span>
           </p>
           <span className="xmas-banner__divider" aria-hidden="true" />
-          <p className="xmas-banner__message">{MESSAGE}</p>
+          <p className={'xmas-banner__message'}>{MESSAGE}</p>
         </div>
 
         <button
