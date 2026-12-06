@@ -52,3 +52,11 @@ export function refreshAccessToken() {
 export function logoutStudent() {
     return apiClient.post('/auth/logout')
 }
+
+/** Upload front + back driving licence images (multipart). Call after complete-profile. */
+export function uploadLicenseDocuments({ front, back }) {
+    const form = new FormData()
+    form.append('front', front)
+    form.append('back', back)
+    return apiClient.post('/driving-licenses/documents', form)
+}
