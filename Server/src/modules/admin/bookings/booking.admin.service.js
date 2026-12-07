@@ -47,6 +47,30 @@ const BOOKING_INCLUDE = {
     },
 }
 
+/** Detail-only include: adds rider driving licence images for staff verification */
+const BOOKING_DETAIL_INCLUDE = {
+    ...BOOKING_INCLUDE,
+    user: {
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            drivingLicenseNumber: true,
+            drivingLicense: {
+                select: {
+                    id: true,
+                    licenseNumber: true,
+                    status: true,
+                    documentUrl: true,
+                    documentBackUrl: true,
+                },
+            },
+        },
+    },
+}
+
+
 const withPaymentSummary = (booking, settings) => {
     const payments = booking.payments || []
 
@@ -379,7 +403,7 @@ export const getBookingById = async (id) => {
     const [booking, settings] = await Promise.all([
         prisma.booking.findUnique({
             where: { id },
-            include: BOOKING_INCLUDE,
+            include: BOOKING_DETAIL_INCLUDE,
         }),
         prisma.systemSetting.findFirst(),
     ])
@@ -1489,4 +1513,3 @@ export const extendBooking = async (bookingId, newReturnAtISO) => {
         warnings: preview.warnings.filter((w) => w.level !== 'error'),
     }
 }
-

@@ -19,6 +19,7 @@ import {
 import { PageLoader } from '../../../components/ui/LoadingSpinner';
 import { api } from '../../../lib/api';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { LicenseDocuments } from '../../../components/ui/LicenseDocuments';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Modal } from '../../../components/ui/Modal';
@@ -509,6 +510,17 @@ export default function BookingDetailPage() {
           <Row label="Email" value={booking.user?.email} />
           <Row label="Phone" value={booking.user?.phone} />
           <Row label="Campus" value={booking.campus?.name} />
+          <div className="border-t border-token pt-3 mt-1">
+            <LicenseDocuments
+              licenseNumber={
+                booking.user?.drivingLicenseNumber ||
+                booking.user?.drivingLicense?.licenseNumber
+              }
+              status={booking.user?.drivingLicense?.status}
+              frontUrl={booking.user?.drivingLicense?.documentUrl}
+              backUrl={booking.user?.drivingLicense?.documentBackUrl}
+            />
+          </div>
           <Row
             label="Status"
             value={

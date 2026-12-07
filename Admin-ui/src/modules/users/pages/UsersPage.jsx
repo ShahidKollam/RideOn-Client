@@ -17,6 +17,7 @@ import { MobileListSkeleton } from '../../../components/ui/Skeleton';
 import { DataTable } from '../../../components/ui/DataTable';
 import { Pagination } from '../../../components/ui/Pagination';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { LicenseDocuments } from '../../../components/ui/LicenseDocuments';
 import { Button } from '../../../components/ui/Button';
 import { Input, Select } from '../../../components/ui/Input';
 import { Card } from '../../../components/ui/Card';
@@ -73,6 +74,23 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState(() => savedFilters?.statusFilter ?? '');
   const [isVerifiedFilter, setIsVerifiedFilter] = useState(() => savedFilters?.isVerifiedFilter ?? '');
   const [selected, setSelected] = useState(null);
+  const [selectedLoading, setSelectedLoading] = useState(false);
+
+  const openUserDetail = async (row) => {
+    if (!row?.id) return;
+    setSelected(row);
+    setSelectedLoading(true);
+    try {
+      const res = await api.get(`/users/${row.id}`);
+      const payload = res?.data?.data ?? res?.data ?? res;
+      setSelected(payload || row);
+    } catch {
+      // keep list row data if detail fails
+    } finally {
+      setSelectedLoading(false);
+    }
+  };
+
   const [activeKpi, setActiveKpi] = useState(() => savedFilters?.activeKpi ?? null);
 
   useEffect(() => {
@@ -243,7 +261,7 @@ export default function UsersPage() {
       render: (r) => (
         <ActionMenu
           items={[
-            { label: 'View', icon: Eye, onClick: () => setSelected(r) },
+            { label: 'View', icon: Eye, onClick: () => openUserDetail(r) },
             hasPermission('users.update') && {
               label: 'Edit',
               icon: Pencil,
@@ -262,7 +280,6 @@ export default function UsersPage() {
         description="Manage and monitor platform users"
       />
 
-      {/* KPI cards — bookings-style (all clickable filters) */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
         {userStats.map((s) => {
           const Icon = s.icon;
@@ -335,7 +352,7 @@ export default function UsersPage() {
         {isLoading ? <MobileListSkeleton /> : null}
         <MobileList>
         {(rows || []).map((r) => (
-          <MobileCard key={r.id} onClick={() => typeof setSelected === 'function' ? setSelected(r) : undefined}>
+          <MobileCard key={r.id} onClick={() => openUserDetail(r)}>
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-sm text-primary-token truncate">{r.name || '—'}</span>
               {r.isVerified != null && (
@@ -383,7 +400,7 @@ export default function UsersPage() {
             setLimit(l);
             setPage(1);
           }}
-          onRowClick={(row) => setSelected(row)}
+          onRowClick={(row) => openUserDetail(row)}
         />
       </div>
       </Card>
@@ -405,58 +422,34 @@ export default function UsersPage() {
               ['Name', selected.name],
               ['Email', selected.email],
               ['Phone', selected.phone],
-              [
-                'License No.',
-                selected.drivingLicenseNumber ||
-                  selected.drivingLicense?.licenseNumber ||
-                  null,
-              ],
-              [
-                'License Name',
-                selected.drivingLicense?.fullName || null,
-              ],
-              [
-                'License Status',
-                selected.drivingLicense?.status || null,
-              ],
-              [
-                'License Expiry',
-                selected.drivingLicense?.expiryDate
-                  ? new Date(selected.drivingLicense.expiryDate).toLocaleDateString()
-                  : null,
-              ],
               ['Campus', selected.campus?.name || selected.campusName],
               ['Onboarding', selected.onboardingStatus],
               ['Verified', selected.isVerified ? 'Yes' : 'No'],
               ['Joined', selected.createdAt ? new Date(selected.createdAt).toLocaleString() : null],
-            ].map(([label, val]) => (
-              <div key={label} className="flex justify-between gap-4 border-b border-token pb-2">
-                <span className="text-muted">{label}</span>
-                <span className="text-primary-token font-medium text-right">{val || '—'}</span>
-              </div>
-            ))}
-            {selected.drivingLicense?.documentUrl ? (
-              <div className="pt-2">
-                <p className="text-muted mb-2">Digital License</p>
-                <a
-                  href={selected.drivingLicense.documentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-token bg-surface px-3 py-2 text-sm font-medium text-brand hover:bg-[var(--color-primary-soft)]/30 transition-colors"
-                >
-                  View / Download License
-                </a>
-                {/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(selected.drivingLicense.documentUrl) && (
-                  <div className="mt-3 overflow-hidden rounded-lg border border-token">
-                    <img
-                      src={selected.drivingLicense.documentUrl}
-                      alt="Driving license"
-                      className="max-h-64 w-full object-contain bg-black/5"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : null}
+            ].map(([label, value]) =>
+              value != null && value !== '' ? (
+                <div key={label} className="flex justify-between gap-4">
+                  <span className="text-muted">{label}</span>
+                  <span className="text-right font-medium text-primary-token">{value}</span>
+                </div>
+              ) : null
+            )}
+
+            <div className="border-t border-token pt-4">
+              {selectedLoading ? (
+                <p className="text-xs text-muted">Loading licence documents…</p>
+              ) : (
+                <LicenseDocuments
+                  licenseNumber={
+                    selected.drivingLicenseNumber ||
+                    selected.drivingLicense?.licenseNumber
+                  }
+                  status={selected.drivingLicense?.status}
+                  frontUrl={selected.drivingLicense?.documentUrl}
+                  backUrl={selected.drivingLicense?.documentBackUrl}
+                />
+              )}
+            </div>
           </div>
         )}
       </Drawer>
