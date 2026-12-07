@@ -65,3 +65,8 @@ export function uploadLicenseDocuments({ front, back }) {
 export function getMyProfile() {
     return apiClient.get('/users/profile')
 }
+
+/** Update editable profile fields (JSON). */
+export function updateMyProfile(payload) {
+    return apiClient.put('/users/profile', payload)
+}
