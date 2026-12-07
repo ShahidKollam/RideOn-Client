@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ImageIcon, ZoomIn, ZoomOut, X, Maximize2 } from 'lucide-react';
+import { ImageIcon, ZoomIn, ZoomOut, X, Maximize2, AlertTriangle } from 'lucide-react';
 import { StatusBadge } from './StatusBadge';
 import { cn } from '../../utils/cn';
 
@@ -17,9 +17,7 @@ export function LicenseDocuments({
 }) {
   const [lightbox, setLightbox] = useState(null); // { url, label }
 
-  const number =
-    licenseNumber ||
-    null;
+  const number = licenseNumber || null;
   const hasFront = Boolean(frontUrl);
   const hasBack = Boolean(backUrl);
   const hasAny = hasFront || hasBack;
@@ -39,16 +37,20 @@ export function LicenseDocuments({
       </div>
 
       {!hasAny ? (
-        <div className="flex items-start gap-3 rounded-xl border border-dashed border-token bg-[var(--color-primary-soft)]/40 px-3 py-3.5">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface text-muted ring-1 ring-token">
-            <ImageIcon className="size-4" strokeWidth={1.75} />
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-xl border-2 border-red-400/80 bg-red-50 px-3 py-3.5 dark:border-red-500/50 dark:bg-red-950/40"
+        >
+          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600 ring-1 ring-red-200 dark:bg-red-900/50 dark:text-red-300 dark:ring-red-800">
+            <AlertTriangle className="size-4" strokeWidth={2.25} />
           </span>
           <div>
-            <p className="text-sm font-semibold text-primary-token">
+            <p className="text-sm font-bold text-red-700 dark:text-red-300">
               Licence photos not uploaded
             </p>
-            <p className="mt-0.5 text-xs leading-5 text-muted">
-              Rider has not submitted front and back images yet.
+            <p className="mt-0.5 text-xs leading-5 text-red-600/90 dark:text-red-400/90">
+              Rider has not submitted front and back images yet. Verify identity carefully before
+              handover.
             </p>
           </div>
         </div>
@@ -88,10 +90,10 @@ function LicenseThumb({ label, url, onOpen }) {
 
   if (!url || failed) {
     return (
-      <div className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-token bg-surface px-2 py-4 text-center">
-        <ImageIcon className="size-6 text-muted/70" strokeWidth={1.5} />
-        <p className="text-xs font-semibold text-primary-token">{label}</p>
-        <p className="text-[11px] text-muted">Not uploaded</p>
+      <div className="flex min-h-[7.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-red-300 bg-red-50/80 px-2 py-4 text-center dark:border-red-500/40 dark:bg-red-950/30">
+        <ImageIcon className="size-6 text-red-400" strokeWidth={1.5} />
+        <p className="text-xs font-semibold text-red-700 dark:text-red-300">{label}</p>
+        <p className="text-[11px] font-medium text-red-600/90 dark:text-red-400">Not uploaded</p>
       </div>
     );
   }
@@ -154,7 +156,6 @@ function LicenseLightbox({ url, label, onClose }) {
       aria-label={label || 'Licence photo'}
       onClick={onClose}
     >
-      {/* Top bar — large touch targets for mobile */}
       <div
         className="flex shrink-0 items-center justify-between gap-2 px-3 py-3 safe-top"
         onClick={(e) => e.stopPropagation()}
