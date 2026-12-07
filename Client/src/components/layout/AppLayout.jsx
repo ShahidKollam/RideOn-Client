@@ -4,6 +4,7 @@ import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import PickupPointSection from '@/components/layout/PickupPointSection'
 import ChristmasBanner from '@/components/seasonal/ChristmasBanner'
+import ClientPullToRefresh from '@/components/layout/ClientPullToRefresh'
 
 export default function AppLayout() {
     const { pathname } = useLocation()
@@ -25,6 +26,7 @@ export default function AppLayout() {
 
     return (
         <div className="min-h-screen bg-white">
+            <ClientPullToRefresh />
             {/* Seasonal Christmas banner — isolated; renders nothing when off/expired/dismissed */}
             <ChristmasBanner />
 

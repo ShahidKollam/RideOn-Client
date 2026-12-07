@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, CalendarCheck, Calendar, Eye, KeyRound, Undo2, CircleX, CreditCard, X, Plus, SlidersHorizontal, Filter, CalendarDays, RotateCcw, Bike, AlertCircle, RefreshCw } from 'lucide-react'
+import { Search, CalendarCheck, Calendar, Eye, KeyRound, Undo2, CircleX, CreditCard, X, Plus, SlidersHorizontal, Filter, CalendarDays, RotateCcw, Bike, AlertCircle, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { api } from '../../../lib/api'
 import { loadFilters, saveFilters, clearFilters } from '../../../lib/persistedFilters'
 import { PageHeader } from '../../../components/ui/PageHeader'
@@ -84,6 +84,16 @@ const formatDisplayDate = (ymd) => {
     if (Number.isNaN(d.getTime())) return ymd
     return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
+/** Shift both ends of the date range by ±days (keeps single-day or multi-day span). */
+const shiftDateRange = (fromYmd, toYmd, days) => {
+    const baseFrom = fromYmd || toYmd || todayYmd()
+    const baseTo = toYmd || fromYmd || todayYmd()
+    return {
+        from: addDaysYmd(baseFrom, days),
+        to: addDaysYmd(baseTo, days),
+    }
+}
+
 const Detail = ({ label, value }) =>
     value === undefined || value === null || value === '' || value === false ? null : (
         <div className="flex items-start justify-between gap-4 py-2 text-sm first:pt-0 last:pb-0">
@@ -170,6 +180,15 @@ export default function BookingsPage() {
     })()
 
     const advancedFilterCount = (lateOnly ? 1 : 0) + (campusId ? 1 : 0)
+
+    const applyDateShift = (days) => {
+        const next = shiftDateRange(dateFrom, dateTo, days)
+        setDateFrom(next.from)
+        setDateTo(next.to)
+        setActiveKpi(null)
+        setPage(1)
+    }
+
 
     // Persist list filters briefly so back-navigation keeps them (~30 min TTL)
     useEffect(() => {
@@ -762,6 +781,26 @@ export default function BookingsPage() {
                                 <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                                     Pickup date range
                                 </p>
+                                <div className="flex items-center justify-between gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => applyDateShift(-1)}
+                                        className="flex h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-token bg-[var(--color-bg)]/40 text-sm font-medium text-secondary transition-colors hover:border-[var(--color-primary)]/40 hover:text-primary-token"
+                                        aria-label="Previous day"
+                                    >
+                                        <ChevronLeft size={16} strokeWidth={2.25} />
+                                        Prev day
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => applyDateShift(1)}
+                                        className="flex h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-token bg-[var(--color-bg)]/40 text-sm font-medium text-secondary transition-colors hover:border-[var(--color-primary)]/40 hover:text-primary-token"
+                                        aria-label="Next day"
+                                    >
+                                        Next day
+                                        <ChevronRight size={16} strokeWidth={2.25} />
+                                    </button>
+                                </div>
                                 <div className="grid grid-cols-2 gap-2">
                                     <label className="block space-y-1">
                                         <span className="text-[11px] text-muted">From</span>
@@ -916,10 +955,19 @@ export default function BookingsPage() {
                         </form>
 
                         <div className="flex shrink-0 items-center gap-2">
-                            <div className="flex h-10 w-[18.5rem] shrink-0 items-center gap-2 rounded-xl border border-token bg-surface px-2.5 transition-colors focus-within:border-[var(--color-primary)]/60">
+                            <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-xl border border-token bg-surface pl-0.5 pr-1 transition-colors focus-within:border-[var(--color-primary)]/60">
+                                <button
+                                    type="button"
+                                    onClick={() => applyDateShift(-1)}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-[var(--color-primary-soft)]/40 hover:text-primary-token"
+                                    title="Previous day"
+                                    aria-label="Previous day"
+                                >
+                                    <ChevronLeft size={16} strokeWidth={2.25} />
+                                </button>
                                 <Input
                                     type="date"
-                                    className="h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/40 [&::-webkit-calendar-picker-indicator]:hidden"
+                                    className="h-8 min-w-0 w-[7.25rem] rounded-md border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/40 [&::-webkit-calendar-picker-indicator]:hidden"
                                     value={dateFrom}
                                     onClick={(e) => e.currentTarget.showPicker?.()}
                                     onChange={(e) => {
@@ -935,7 +983,7 @@ export default function BookingsPage() {
                                 <span className="shrink-0 text-xs text-muted">–</span>
                                 <Input
                                     type="date"
-                                    className="h-8 min-w-0 flex-1 rounded-md border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/40 [&::-webkit-calendar-picker-indicator]:hidden"
+                                    className="h-8 min-w-0 w-[7.25rem] rounded-md border-0 bg-transparent px-1 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]/40 [&::-webkit-calendar-picker-indicator]:hidden"
                                     value={dateTo}
                                     onClick={(e) => e.currentTarget.showPicker?.()}
                                     onChange={(e) => {
@@ -948,6 +996,15 @@ export default function BookingsPage() {
                                     }}
                                     title="To date"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => applyDateShift(1)}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-[var(--color-primary-soft)]/40 hover:text-primary-token"
+                                    title="Next day"
+                                    aria-label="Next day"
+                                >
+                                    <ChevronRight size={16} strokeWidth={2.25} />
+                                </button>
                                 {(dateFrom || dateTo) && (
                                     <button
                                         type="button"
