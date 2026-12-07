@@ -26,9 +26,20 @@ const userSelect = {
       fullName: true,
       status: true,
       expiryDate: true,
-      documentUrl: true,
+      // List responses omit image URLs (fetched on user detail)
     },
   },
+}
+
+/** Detail select — includes licence image URLs for authorized staff views */
+const userDetailLicenseSelect = {
+  id: true,
+  licenseNumber: true,
+  fullName: true,
+  status: true,
+  expiryDate: true,
+  documentUrl: true,
+  documentBackUrl: true,
 }
 
 export const listUsers = async (query) => {
@@ -91,6 +102,7 @@ export const getUserById = async (id) => {
     where: { id },
     select: {
       ...userSelect,
+      drivingLicense: { select: userDetailLicenseSelect },
       bookings: {
         select: {
           id: true,
