@@ -281,9 +281,11 @@ export const listBookings = async (query) => {
     const skip = (page - 1) * limit
     const settingsPromise = prisma.systemSetting.findFirst()
 
-    // Late list: ACTIVE overdue first, then by returnAt ascending (longest waiting first).
-    // Applies whenever lateOnly is on (KPI Late or advanced filter).
+    // Late list: ACTIVE overdue first.
+    // Without date filter → latest created first (matches other list filters).
+    // With date filter → longest overdue first (earlier returnAt).
     if (lateOnly || sortBy === 'latePriority') {
+        const hasDateFilter = Boolean(from || to)
         const [idRows, total, settings] = await Promise.all([
             prisma.booking.findMany({
                 where,
@@ -296,12 +298,22 @@ export const listBookings = async (query) => {
             const aActive = a.status === 'ACTIVE' ? 0 : 1
             const bActive = b.status === 'ACTIVE' ? 0 : 1
             if (aActive !== bActive) return aActive - bActive
+            if (!hasDateFilter) {
+                // No date range: newest bookings at top of table
+                const ca = a.createdAt ? new Date(a.createdAt).getTime() : 0
+                const cb = b.createdAt ? new Date(b.createdAt).getTime() : 0
+                if (ca !== cb) return cb - ca
+                const ra = a.returnAt ? new Date(a.returnAt).getTime() : 0
+                const rb = b.returnAt ? new Date(b.returnAt).getTime() : 0
+                return rb - ra
+            }
+            // With date filter: most overdue (earliest returnAt) first
             const ra = a.returnAt ? new Date(a.returnAt).getTime() : 0
             const rb = b.returnAt ? new Date(b.returnAt).getTime() : 0
-            if (ra !== rb) return ra - rb // earlier returnAt = more overdue first among ACTIVE
+            if (ra !== rb) return ra - rb
             const ca = a.createdAt ? new Date(a.createdAt).getTime() : 0
             const cb = b.createdAt ? new Date(b.createdAt).getTime() : 0
-            return cb - ca // tie-break newest created
+            return cb - ca
         })
         const pageIds = idRows.slice(skip, skip + limit).map((r) => r.id)
         if (pageIds.length === 0) {
