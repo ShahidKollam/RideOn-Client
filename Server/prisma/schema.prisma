@@ -62,18 +62,19 @@ model Campus {
 }
 
 model DrivingLicense {
-  id            String        @id @default(cuid())
-  userId        String        @unique
-  licenseNumber String        @unique
-  fullName      String
-  dateOfBirth   DateTime
-  expiryDate    DateTime
-  issuingDate   DateTime
-  status        LicenseStatus @default(PENDING)
-  documentUrl   String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String        @id @default(cuid())
+  userId          String        @unique
+  licenseNumber   String        @unique
+  fullName        String?
+  dateOfBirth     DateTime?
+  expiryDate      DateTime?
+  issuingDate     DateTime?
+  status          LicenseStatus @default(PENDING)
+  documentUrl     String? // front image (Cloudinary public_id or URL)
+  documentBackUrl String? // back image (Cloudinary public_id or URL)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("driving_licenses")
 }
