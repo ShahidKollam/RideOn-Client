@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ImageIcon, ZoomIn, ZoomOut, X, Maximize2, AlertTriangle } from 'lucide-react';
+import { ImageIcon, ZoomIn, ZoomOut, X, Maximize2, AlertTriangle, RotateCcw, RotateCw } from 'lucide-react';
 import { StatusBadge } from './StatusBadge';
 import { cn } from '../../utils/cn';
 
 /**
  * Mobile-first driving licence viewer for Admin (Users drawer + Booking detail).
- * Shows number, status, front/back cards, empty states, lightbox with zoom.
+ * Shows number, status, front/back cards, empty states, lightbox with zoom + rotate.
  */
 export function LicenseDocuments({
   licenseNumber,
@@ -127,6 +127,7 @@ function LicenseThumb({ label, url, onOpen }) {
 
 function LicenseLightbox({ url, label, onClose }) {
   const [scale, setScale] = useState(1);
+  const [rotation, setRotation] = useState(0); // degrees: 0, 90, 180, 270
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -134,6 +135,8 @@ function LicenseLightbox({ url, label, onClose }) {
       if (e.key === 'Escape') onClose();
       if (e.key === '+' || e.key === '=') setScale((s) => Math.min(3, Number((s + 0.25).toFixed(2))));
       if (e.key === '-') setScale((s) => Math.max(1, Number((s - 0.25).toFixed(2))));
+      if (e.key === 'r' || e.key === 'R') setRotation((r) => (r + 90) % 360);
+      if (e.key === 'l' || e.key === 'L') setRotation((r) => (r + 270) % 360);
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -146,7 +149,12 @@ function LicenseLightbox({ url, label, onClose }) {
 
   const zoomIn = () => setScale((s) => Math.min(3, Number((s + 0.25).toFixed(2))));
   const zoomOut = () => setScale((s) => Math.max(1, Number((s - 0.25).toFixed(2))));
-  const resetZoom = () => setScale(1);
+  const resetView = () => {
+    setScale(1);
+    setRotation(0);
+  };
+  const rotateLeft = () => setRotation((r) => (r + 270) % 360);
+  const rotateRight = () => setRotation((r) => (r + 90) % 360);
 
   return (
     <div
@@ -161,7 +169,26 @@ function LicenseLightbox({ url, label, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <p className="min-w-0 truncate text-sm font-semibold text-white">{label || 'Licence'}</p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={rotateLeft}
+            className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+            aria-label="Rotate left"
+            title="Rotate left"
+          >
+            <RotateCcw className="size-5" />
+          </button>
+          <button
+            type="button"
+            onClick={rotateRight}
+            className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+            aria-label="Rotate right"
+            title="Rotate right"
+          >
+            <RotateCw className="size-5" />
+          </button>
+          <span className="mx-0.5 hidden h-6 w-px bg-white/20 sm:block" aria-hidden />
           <button
             type="button"
             onClick={zoomOut}
@@ -172,9 +199,10 @@ function LicenseLightbox({ url, label, onClose }) {
           </button>
           <button
             type="button"
-            onClick={resetZoom}
+            onClick={resetView}
             className="min-w-[3rem] rounded-xl bg-white/10 px-2 py-2 text-xs font-bold text-white hover:bg-white/20"
-            aria-label="Reset zoom"
+            aria-label="Reset zoom and rotation"
+            title="Reset view"
           >
             {Math.round(scale * 100)}%
           </button>
@@ -214,10 +242,10 @@ function LicenseLightbox({ url, label, onClose }) {
           <img
             src={url}
             alt={label || 'Licence'}
-            className="max-h-none max-w-none origin-center rounded-lg shadow-2xl transition-transform duration-150"
+            className="max-h-none max-w-none origin-center rounded-lg shadow-2xl transition-transform duration-200"
             style={{
-              transform: `scale(${scale})`,
-              maxWidth: scale === 1 ? '100%' : 'none',
+              transform: `rotate(${rotation}deg) scale(${scale})`,
+              maxWidth: scale === 1 && rotation % 180 === 0 ? '100%' : 'none',
               maxHeight: scale === 1 ? 'calc(100vh - 6rem)' : 'none',
             }}
             onClick={(e) => e.stopPropagation()}
@@ -228,7 +256,7 @@ function LicenseLightbox({ url, label, onClose }) {
       </div>
 
       <p className="shrink-0 px-4 pb-4 text-center text-[11px] text-white/55">
-        Tap outside or press Esc to close
+        Rotate · Zoom · Esc or tap outside to close
       </p>
     </div>
   );
