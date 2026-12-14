@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Search,
@@ -17,12 +18,10 @@ import { MobileListSkeleton } from '../../../components/ui/Skeleton';
 import { DataTable } from '../../../components/ui/DataTable';
 import { Pagination } from '../../../components/ui/Pagination';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
-import { LicenseDocuments } from '../../../components/ui/LicenseDocuments';
 import { Button } from '../../../components/ui/Button';
 import { Input, Select } from '../../../components/ui/Input';
 import { Card } from '../../../components/ui/Card';
 import { ActionMenu } from '../../../components/ui/ActionMenu';
-import { Drawer } from '../../../components/ui/Drawer';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../components/ui/Toast';
 
@@ -66,6 +65,7 @@ async function fetchUserTotal(params = {}) {
 export default function UsersPage() {
   const { hasPermission } = useAuth();
   const toast = useToast();
+  const navigate = useNavigate();
   const savedFilters = loadFilters('users');
   const [page, setPage] = useState(() => savedFilters?.page ?? 1);
   const [limit, setLimit] = useState(() => savedFilters?.limit ?? 10);
@@ -73,22 +73,10 @@ export default function UsersPage() {
   const [searchInput, setSearchInput] = useState(() => savedFilters?.searchInput ?? savedFilters?.search ?? '');
   const [statusFilter, setStatusFilter] = useState(() => savedFilters?.statusFilter ?? '');
   const [isVerifiedFilter, setIsVerifiedFilter] = useState(() => savedFilters?.isVerifiedFilter ?? '');
-  const [selected, setSelected] = useState(null);
-  const [selectedLoading, setSelectedLoading] = useState(false);
 
-  const openUserDetail = async (row) => {
+  const openUserDetail = (row) => {
     if (!row?.id) return;
-    setSelected(row);
-    setSelectedLoading(true);
-    try {
-      const res = await api.get(`/users/${row.id}`);
-      const payload = res?.data?.data ?? res?.data ?? res;
-      setSelected(payload || row);
-    } catch {
-      // keep list row data if detail fails
-    } finally {
-      setSelectedLoading(false);
-    }
+    navigate(`/users/${row.id}`);
   };
 
   const [activeKpi, setActiveKpi] = useState(() => savedFilters?.activeKpi ?? null);
@@ -404,55 +392,6 @@ export default function UsersPage() {
         />
       </div>
       </Card>
-
-      <Drawer
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        title={selected?.name || 'User details'}
-        description={selected?.email}
-        footer={
-          <Button variant="secondary" size="md" onClick={() => setSelected(null)}>
-            Close
-          </Button>
-        }
-      >
-        {selected && (
-          <div className="space-y-4 text-sm">
-            {[
-              ['Name', selected.name],
-              ['Email', selected.email],
-              ['Phone', selected.phone],
-              ['Campus', selected.campus?.name || selected.campusName],
-              ['Onboarding', selected.onboardingStatus],
-              ['Verified', selected.isVerified ? 'Yes' : 'No'],
-              ['Joined', selected.createdAt ? new Date(selected.createdAt).toLocaleString() : null],
-            ].map(([label, value]) =>
-              value != null && value !== '' ? (
-                <div key={label} className="flex justify-between gap-4">
-                  <span className="text-muted">{label}</span>
-                  <span className="text-right font-medium text-primary-token">{value}</span>
-                </div>
-              ) : null
-            )}
-
-            <div className="border-t border-token pt-4">
-              {selectedLoading ? (
-                <p className="text-xs text-muted">Loading licence documents…</p>
-              ) : (
-                <LicenseDocuments
-                  licenseNumber={
-                    selected.drivingLicenseNumber ||
-                    selected.drivingLicense?.licenseNumber
-                  }
-                  status={selected.drivingLicense?.status}
-                  frontUrl={selected.drivingLicense?.documentUrl}
-                  backUrl={selected.drivingLicense?.documentBackUrl}
-                />
-              )}
-            </div>
-          </div>
-        )}
-      </Drawer>
     </div>
   );
 }

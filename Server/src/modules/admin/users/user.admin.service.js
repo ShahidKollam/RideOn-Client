@@ -98,29 +98,70 @@ export const listUsers = async (query) => {
 }
 
 export const getUserById = async (id) => {
-  const user = await prisma.user.findUnique({
-    where: { id },
-    select: {
-      ...userSelect,
-      drivingLicense: { select: userDetailLicenseSelect },
-      bookings: {
-        select: {
-          id: true,
-          bookingNumber: true,
-          status: true,
-          paymentStatus: true,
-          totalAmount: true,
-          pickupAt: true,
-          returnAt: true,
-          createdAt: true,
+  const [user, bookingAgg, paidAgg, failedPayments, refundedAgg] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id },
+      select: {
+        ...userSelect,
+        drivingLicense: { select: userDetailLicenseSelect },
+        bookings: {
+          select: {
+            id: true,
+            bookingNumber: true,
+            status: true,
+            paymentStatus: true,
+            totalAmount: true,
+            pickupAt: true,
+            returnAt: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
         },
-        orderBy: { createdAt: 'desc' },
-        take: 10,
       },
-    },
-  })
+    }),
+    prisma.booking.groupBy({
+      by: ['status'],
+      where: { userId: id },
+      _count: { id: true },
+      _sum: { totalAmount: true },
+    }),
+    prisma.payment.aggregate({
+      where: { userId: id, status: 'PAID' },
+      _sum: { amount: true },
+      _count: { id: true },
+    }),
+    prisma.payment.count({
+      where: { userId: id, status: 'FAILED' },
+    }),
+    prisma.payment.aggregate({
+      where: { userId: id, status: { in: ['REFUNDED', 'PARTIALLY_REFUNDED'] } },
+      _sum: { amount: true },
+      _count: { id: true },
+    }),
+  ])
+
   if (!user) throw new ApiError(404, 'User not found')
-  return user
+
+  const bookingsByStatus = Object.fromEntries(
+    (bookingAgg || []).map((row) => [row.status, { count: row._count.id, amount: row._sum.totalAmount || 0 }])
+  )
+  const totalBookings = (bookingAgg || []).reduce((sum, row) => sum + row._count.id, 0)
+  const totalBookingAmount = (bookingAgg || []).reduce((sum, row) => sum + (row._sum.totalAmount || 0), 0)
+
+  return {
+    ...user,
+    stats: {
+      totalBookings,
+      totalBookingAmount,
+      bookingsByStatus,
+      totalPaidAmount: paidAgg._sum.amount || 0,
+      paidPaymentsCount: paidAgg._count.id || 0,
+      failedPaymentsCount: failedPayments || 0,
+      refundedAmount: refundedAgg._sum.amount || 0,
+      refundedPaymentsCount: refundedAgg._count.id || 0,
+    },
+  }
 }
 
 export const updateUser = async (id, data) => {
