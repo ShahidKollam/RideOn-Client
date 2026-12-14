@@ -4,6 +4,7 @@ import { ProtectedRoute } from '../components/layout/ProtectedRoute';
 import LoginPage from '../modules/auth/pages/LoginPage';
 import DashboardPage from '../modules/dashboard/pages/DashboardPage';
 import UsersPage from '../modules/users/pages/UsersPage';
+import UserDetailPage from '../modules/users/pages/UserDetailPage';
 import BikesPage from '../modules/bikes/pages/BikesPage';
 import BookingsPage from '../modules/bookings/pages/BookingsPage';
 import BookingDetailPage from '../modules/bookings/pages/BookingDetailPage';
@@ -47,6 +48,14 @@ export const router = createBrowserRouter([
         element: (
           <Guard permission="users.read">
             <UsersPage />
+          </Guard>
+        ),
+      },
+      {
+        path: 'users/:id',
+        element: (
+          <Guard permission="users.read">
+            <UserDetailPage />
           </Guard>
         ),
       },
