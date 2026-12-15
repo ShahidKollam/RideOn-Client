@@ -70,8 +70,8 @@ model DrivingLicense {
   expiryDate      DateTime?
   issuingDate     DateTime?
   status          LicenseStatus @default(PENDING)
-  documentUrl     String? // front image (Cloudinary public_id or URL)
-  documentBackUrl String? // back image (Cloudinary public_id or URL)
+  documentUrl     String?
+  documentBackUrl String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -118,21 +118,23 @@ model Bike {
 }
 
 model Pricing {
-  id            String    @id @default(cuid())
-  campusId      String
-  packageName   String
-  durationHours Int
-  price         Float
-  includedKm    Int
-  extraKmRate   Float
-  depositAmount Float
-  displayOrder  Int       @default(0)
-  isFeatured    Boolean   @default(false)
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  bookings      Booking[]
-  campus        Campus    @relation(fields: [campusId], references: [id])
+  id             String    @id @default(cuid())
+  campusId       String
+  packageName    String
+  durationHours  Int
+  price          Float
+  /** Flat discount in ₹ off list price. 0 = no offer. offerPrice = price - discountAmount */
+  discountAmount Float     @default(0)
+  includedKm     Int
+  extraKmRate    Float
+  depositAmount  Float
+  displayOrder   Int       @default(0)
+  isFeatured     Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  bookings       Booking[]
+  campus         Campus    @relation(fields: [campusId], references: [id])
 
   @@index([campusId])
   @@index([displayOrder])
@@ -281,7 +283,6 @@ model Admin {
   @@map("admins")
 }
 
-/// Admin-only refresh sessions (isolated from customer RefreshToken)
 model AdminRefreshToken {
   id        String   @id @default(cuid())
   token     String   @unique
