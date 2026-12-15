@@ -11,6 +11,7 @@ export const createPricing = async (data) => {
       packageName: data.packageName,
       durationHours: data.durationHours,
       price: data.price,
+      discountAmount: data.discountAmount ?? 0,
       includedKm: data.includedKm,
       extraKmRate: data.extraKmRate,
       depositAmount: data.depositAmount,
