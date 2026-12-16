@@ -5,6 +5,19 @@ import ApiError from '../../utils/ApiError.js'
 export const MAX_RENTAL_HOURS = 72
 export const MIN_RENTAL_HOURS = 1
 
+
+/** Normalize package list price + discount (₹). discount cannot exceed price. */
+export const resolvePackageAmounts = (pkg) => {
+    const listPrice = Number(pkg?.price) || 0
+    let discountAmount = Number(pkg?.discountAmount) || 0
+    if (discountAmount < 0) discountAmount = 0
+    if (discountAmount > listPrice) discountAmount = listPrice
+    discountAmount = Number(discountAmount.toFixed(2))
+    const effectivePrice = Number((listPrice - discountAmount).toFixed(2))
+    return { listPrice, discountAmount, effectivePrice }
+}
+
+
 export const createPricing = async (data) => {
     const campus = await prisma.campus.findUnique({ where: { id: data.campusId } })
     if (!campus || !campus.isActive) {
@@ -17,6 +30,7 @@ export const createPricing = async (data) => {
             packageName: data.packageName,
             durationHours: data.durationHours,
             price: data.price,
+            discountAmount: data.discountAmount ?? 0,
             includedKm: data.includedKm,
             extraKmRate: data.extraKmRate,
             depositAmount: data.depositAmount,
@@ -38,12 +52,17 @@ export const updatePricing = async (id, data) => {
         throw new ApiError(404, 'Pricing not found')
     }
 
+    if ((data.discountAmount ?? pricing.discountAmount) > (data.price ?? pricing.price)) {
+        throw new ApiError(400, 'Discount amount cannot be greater than price')
+    }
+
     const updated = await prisma.pricing.update({
         where: { id },
         data: {
             packageName: data.packageName,
             durationHours: data.durationHours,
             price: data.price,
+            discountAmount: data.discountAmount,
             includedKm: data.includedKm,
             extraKmRate: data.extraKmRate,
             depositAmount: data.depositAmount,
@@ -192,11 +211,17 @@ export const findPricingByDuration = async (durationHours, campusId, client = pr
     // 1) Exact package match → use it alone (same as current system for 1h, 6h, 12h, 24h, …)
     const exact = packages.find((p) => p.durationHours === durationHours)
     if (exact) {
+        const amounts = resolvePackageAmounts(exact)
         return {
             ...exact,
+            price: amounts.effectivePrice,
+            discountAmount: amounts.discountAmount,
+            _listPrice: amounts.listPrice,
             _composed: false,
             _segments: [exact],
-            _composedPrice: exact.price,
+            _composedPrice: amounts.effectivePrice,
+            _composedListPrice: amounts.listPrice,
+            _composedDiscountAmount: amounts.discountAmount,
             _composedIncludedKm: exact.includedKm,
             _composedDeposit: exact.depositAmount,
             _composedExtraKmRate: exact.extraKmRate,
@@ -213,8 +238,15 @@ export const findPricingByDuration = async (durationHours, campusId, client = pr
     )
 
     const isSingle = segments.length === 1
+    const segmentAmounts = segments.map((p) => resolvePackageAmounts(p))
     const composedPrice = Number(
-        segments.reduce((sum, p) => sum + Number(p.price), 0).toFixed(2)
+        segmentAmounts.reduce((sum, a) => sum + a.effectivePrice, 0).toFixed(2)
+    )
+    const composedListPrice = Number(
+        segmentAmounts.reduce((sum, a) => sum + a.listPrice, 0).toFixed(2)
+    )
+    const composedDiscountAmount = Number(
+        segmentAmounts.reduce((sum, a) => sum + a.discountAmount, 0).toFixed(2)
     )
     const composedIncludedKm = segments.reduce((sum, p) => sum + Number(p.includedKm), 0)
     // Deposit once per booking — highest among segments
@@ -229,15 +261,19 @@ export const findPricingByDuration = async (durationHours, campusId, client = pr
     return {
         ...primary,
         price: composedPrice,
+        discountAmount: composedDiscountAmount,
         includedKm: composedIncludedKm,
         depositAmount: composedDeposit,
         extraKmRate: composedExtraKmRate,
         packageName,
         // Keep primary.id for Booking.pricingId FK; amounts are the composed snapshot
         durationHours: segments.reduce((s, p) => s + p.durationHours, 0),
+        _listPrice: composedListPrice,
         _composed: !isSingle,
         _segments: segments,
         _composedPrice: composedPrice,
+        _composedListPrice: composedListPrice,
+        _composedDiscountAmount: composedDiscountAmount,
         _composedIncludedKm: composedIncludedKm,
         _composedDeposit: composedDeposit,
         _composedExtraKmRate: composedExtraKmRate,
@@ -263,25 +299,33 @@ export const calculatePrice = async (pricingData) => {
         }
     }
 
-    const baseAmount = Number(pricingData.price)
+    // pricingData.price is effective (after package discount) from findPricingByDuration
+    const listPrice = Number(
+        pricingData._listPrice ??
+            pricingData._composedListPrice ??
+            (Number(pricingData.price) + (Number(pricingData.discountAmount) || 0))
+    )
+    const discountAmount = Number(
+        (
+            pricingData._composedDiscountAmount ??
+            pricingData.discountAmount ??
+            Math.max(0, listPrice - Number(pricingData.price || 0))
+        ).toFixed(2)
+    )
+    const baseAmount = Number(Number(pricingData.price || 0).toFixed(2))
     const depositAmount = Number(pricingData.depositAmount)
-const helmetAmount = Number(pricingData.helmetAmount ?? 0)
+    const helmetAmount = Number(pricingData.helmetAmount ?? 0)
 
-    // Platform Fee (once per booking)
     const platformFee = settings.platformFeeEnabled ? settings.platformFee : 0
-
-    // Subtotal
     const subtotal = baseAmount + platformFee + helmetAmount
-
-    // GST
     const gstAmount = settings.gstEnabled
         ? Number(((subtotal * settings.gstRate) / 100).toFixed(2))
         : 0
-
-    // Final Total
     const totalAmount = Number((subtotal + gstAmount + depositAmount).toFixed(2))
 
     return {
+        listPrice,
+        discountAmount,
         baseAmount,
         platformFee,
         helmetAmount,
@@ -291,16 +335,20 @@ const helmetAmount = Number(pricingData.helmetAmount ?? 0)
         includedKm: pricingData.includedKm,
         extraKmRate: pricingData.extraKmRate,
         totalAmount,
-        // Optional composition metadata for UI / debugging
         ...(pricingData._composed
             ? {
                   pricingComposed: true,
-                  pricingSegments: pricingData._segments?.map((s) => ({
-                      id: s.id,
-                      packageName: s.packageName,
-                      durationHours: s.durationHours,
-                      price: s.price,
-                  })),
+                  pricingSegments: pricingData._segments?.map((s) => {
+                      const a = resolvePackageAmounts(s)
+                      return {
+                          id: s.id,
+                          packageName: s.packageName,
+                          durationHours: s.durationHours,
+                          price: a.listPrice,
+                          discountAmount: a.discountAmount,
+                          offerPrice: a.effectivePrice,
+                      }
+                  }),
               }
             : { pricingComposed: false }),
     }

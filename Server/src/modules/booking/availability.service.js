@@ -138,12 +138,18 @@ export const getBookingAvailability = async (data, client = prisma) => {
         id: pricing.id,
         packageName: pricing.packageName || pricing._packageName,
         composed: Boolean(pricing._composed),
-        segments: pricing._segments?.map((s) => ({
-            id: s.id,
-            packageName: s.packageName,
-            durationHours: s.durationHours,
-            price: s.price,
-        })),
+        segments: pricing._segments?.map((s) => {
+            const list = Number(s.price) || 0
+            const disc = Math.min(Math.max(0, Number(s.discountAmount) || 0), list)
+            return {
+                id: s.id,
+                packageName: s.packageName,
+                durationHours: s.durationHours,
+                price: list,
+                discountAmount: disc,
+                offerPrice: Number((list - disc).toFixed(2)),
+            }
+        }),
     }
 
     if (!availableBike) {

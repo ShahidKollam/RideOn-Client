@@ -28,9 +28,9 @@ function DetailRow({ icon: Icon, label, value }) {
     )
 }
 
-function PriceRow({ label, value, emphasized = false, valueClassName = 'text-[#101c45]', helper }) {
+function PriceRow({ label, value, emphasized = false, valueClassName = 'text-[#101c45]', helper, rowClassName = '' }) {
     return (
-        <div className={`flex justify-between gap-4 text-[#40537e] ${emphasized ? 'border-t border-slate-100 pt-3' : ''}`}>
+        <div className={`flex justify-between gap-4 text-[#40537e] ${emphasized ? 'border-t border-slate-100 pt-2.5' : ''} ${rowClassName}`}>
             <span className="min-w-0">
                 {label}
                 {helper ? <span className="mt-0.5 block text-[12px] font-normal text-[#7a8bb0]">{helper}</span> : null}
@@ -139,10 +139,26 @@ export default function BookingSummary({
 
             <section className="mt-8">
                 <p className="text-[13px] font-bold uppercase text-rideon-blue">Pricing breakdown</p>
-                <div className="mt-4 space-y-4 text-[14px]">
+                <div className="mt-3 space-y-2.5 text-[13px]">
+                    {Number(availability?.discountAmount) > 0 && (
+                        <PriceRow
+                            label="List price"
+                            value={money(availability?.listPrice ?? (Number(availability?.baseAmount || 0) + Number(availability?.discountAmount || 0)))}
+                            valueClassName="text-[#7a8bb0] line-through"
+                        />
+                    )}
+                    {Number(availability?.discountAmount) > 0 && (
+                        <PriceRow
+                            label="Package discount"
+                            value={`−${money(availability.discountAmount)}`}
+                            valueClassName="font-bold text-orange-700"
+                            rowClassName="rounded-lg bg-orange-50 px-2.5 py-1.5"
+                        />
+                    )}
                     <PriceRow
-                        label={`Base amount${availability?.pricing?.packageName ? ` (${availability.pricing.packageName})` : ''}`}
+                        label={`${Number(availability?.discountAmount) > 0 ? 'Offer price' : 'Base amount'}${availability?.pricing?.packageName ? ` (${availability.pricing.packageName})` : ''}`}
                         value={money(availability?.baseAmount)}
+                        valueClassName={Number(availability?.discountAmount) > 0 ? 'font-bold text-orange-700' : 'text-[#101c45]'}
                     />
                     <PriceRow label="Helmet" value={money(helmetAmount)} />
                     <PriceRow label="Platform fee" value={money(availability?.platformFee)} />
@@ -190,7 +206,7 @@ export default function BookingSummary({
                     <h3 className="text-[15px] font-bold">{hasOutstanding ? 'TOTAL PAYABLE' : 'TOTAL AMOUNT'}</h3>
                     <strong className="text-[26px] leading-none text-rideon-blue">{money(payableTotal)}</strong>
                 </div>
-                <div className="space-y-4 border-t border-[#dbe6fa] px-5 py-4 text-[14px]">
+                <div className="space-y-2.5 border-t border-[#dbe6fa] px-5 py-3 text-[13px]">
                     {hasOutstanding && rentalTotal != null && (
                         <div className="flex justify-between text-[#40537e]">
                             <span>This ride</span>

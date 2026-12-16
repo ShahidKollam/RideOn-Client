@@ -341,13 +341,22 @@ function PackageCard({ item }) {
      * the featured visual state.
      */
     const isFeatured = item.isFeatured === true
+    const hasDiscount = Number(item.discountAmount) > 0
 
     return (
         <article
             className={[
                 'group relative flex min-h-[140px] flex-col overflow-hidden rounded-2xl border p-3.5 transition-all duration-300 ease-out sm:min-h-[146px] sm:p-4',
 
-                isFeatured
+                hasDiscount
+                    ? [
+                          'border-orange-200',
+                          'bg-gradient-to-br from-orange-50/90 via-white to-amber-50/50',
+                          'shadow-[0_10px_30px_rgba(234,112,24,0.10)]',
+                          'hover:-translate-y-1 hover:border-orange-300',
+                          'hover:shadow-[0_18px_40px_rgba(234,112,24,0.16)]',
+                      ].join(' ')
+                    : isFeatured
                     ? [
                           'border-rideon-green/35',
                           'bg-gradient-to-br',
@@ -373,7 +382,7 @@ function PackageCard({ item }) {
                 FEATURED ACCENT
             ------------------------------------------------------ */}
 
-            {isFeatured && (
+            {isFeatured && !hasDiscount && (
                 <span className="absolute left-4 right-4 top-0 h-0.5 rounded-full bg-rideon-green" />
             )}
 
@@ -381,7 +390,7 @@ function PackageCard({ item }) {
                 FEATURED BADGE
             ------------------------------------------------------ */}
 
-            {isFeatured && (
+            {isFeatured && !hasDiscount && (
                 <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.08em] text-rideon-green ring-1 ring-green-100 sm:right-4 sm:top-3.5">
                     <span className="size-1.5 rounded-full bg-rideon-green" />
                     Featured
@@ -430,9 +439,25 @@ function PackageCard({ item }) {
                     {packageName(item)}
                 </p>
 
-                <p className="mt-0.5 text-lg font-extrabold tracking-tight text-rideon-dark transition-transform duration-300 group-hover:translate-x-0.5 sm:text-xl">
-                    {money(item.price)}
-                </p>
+                {Number(item.discountAmount) > 0 ? (
+                    <div className="mt-0.5">
+                        <div className="mt-1 rounded-xl border border-orange-200 bg-white/85 px-2.5 py-2 shadow-sm">
+                            <div className="mb-1 flex items-center justify-between gap-2">
+                                <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[8px] font-extrabold uppercase tracking-wider text-white">Special offer</span>
+                                <span className="text-[10px] font-bold text-orange-700">Save {money(item.discountAmount)}</span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 line-through sm:text-xs">{money(item.price)}</p>
+                            <p className="flex items-baseline gap-1.5 text-xl font-extrabold tracking-tight text-orange-700 transition-transform duration-300 group-hover:translate-x-0.5 sm:text-2xl">
+                                {money(Math.max(0, Number(item.price) - Number(item.discountAmount)))}
+                                <span className="text-[10px] font-semibold text-orange-600">offer price</span>
+                            </p>
+                        </div>
+                    </div>
+                ) : (
+                    <p className="mt-0.5 text-lg font-extrabold tracking-tight text-rideon-dark transition-transform duration-300 group-hover:translate-x-0.5 sm:text-xl">
+                        {money(item.price)}
+                    </p>
+                )}
             </div>
 
             {/* -----------------------------------------------------

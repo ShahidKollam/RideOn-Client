@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "pricings" ADD COLUMN IF NOT EXISTS "discountAmount" DOUBLE PRECISION NOT NULL DEFAULT 0;

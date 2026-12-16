@@ -332,7 +332,7 @@ export default function BookingDetailsModal({ open, bookingId, onClose, onUpdate
                                     <div className="mt-2 divide-y divide-slate-50">
                                         {baseAmount != null && <Row label="Base amount" value={money(baseAmount)} />}
                                         <Row label={`Helmet (${helmetCount})`} value={money(helmetAmount)} />
-                                        <Row label="Discount" value={money(discount)} />
+                                        {Number(discount) > 0 && <Row label="Package discount" value={`−${money(discount)}`} />}
                                         <Row label="Total amount" value={money(total)} strong />
                                     </div>
                                     <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">

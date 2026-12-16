@@ -84,6 +84,7 @@ export const createBooking = async (data, userIdFromAuth = null) => {
                             paymentStatus: 'PENDING',
                             baseAmount: summary.baseAmount,
                             depositAmount: summary.depositAmount,
+                            discountAmount: summary.discountAmount ?? 0,
                             totalAmount,
                             includedKm: summary.includedKm,
                             extraKmRate: summary.extraKmRate,
