@@ -60,6 +60,10 @@ export const updatePricing = async (id, data) => {
   const existing = await prisma.pricing.findUnique({ where: { id } })
   if (!existing) throw new ApiError(404, 'Pricing not found')
 
+  if ((data.discountAmount ?? existing.discountAmount) > (data.price ?? existing.price)) {
+    throw new ApiError(400, 'Discount amount cannot be greater than price')
+  }
+
   if (data.campusId) {
     const campus = await prisma.campus.findUnique({ where: { id: data.campusId } })
     if (!campus || !campus.isActive) throw new ApiError(400, 'Invalid or inactive campus')

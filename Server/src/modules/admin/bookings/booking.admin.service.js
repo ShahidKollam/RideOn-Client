@@ -6,7 +6,7 @@ import prisma from '../../../config/prisma.js'
 import ApiError from '../../../utils/ApiError.js'
 import { randomUUID } from 'crypto'
 import { calculateHelmetAmount } from '../../settings/settings.service.js'
-import { findPricingByDuration } from '../../booking/pricing.service.js'
+import { findPricingByDuration, resolvePackageAmounts } from '../../booking/pricing.service.js'
 import { getBookingBufferMinutes } from '../../settings/settings.service.js'
 import { getBookingAvailability } from '../../booking/availability.service.js'
 import { checkBikeAvailability, listAvailableBikes } from '../../bike/bike.service.js'
@@ -465,7 +465,9 @@ export const createBooking = async (data) => {
     const settings = await prisma.systemSetting.findFirst()
     const { helmetAmount } = calculateHelmetAmount(settings || {}, helmetCount, durationHours)
 
-    const baseAmount = Number(pricing.price)
+    const amounts = resolvePackageAmounts(pricing)
+    const baseAmount = amounts.effectivePrice
+    const discountAmount = amounts.discountAmount
     const depositAmount = Number(pricing.depositAmount)
     const platformFee = settings?.platformFeeEnabled ? Number(settings.platformFee) || 0 : 0
     const subtotal = Number((baseAmount + platformFee + helmetAmount).toFixed(2))
@@ -495,7 +497,7 @@ export const createBooking = async (data) => {
             paymentStatus: 'PAID',
             baseAmount,
             depositAmount,
-            discountAmount: 0,
+            discountAmount,
             totalAmount,
             includedKm: pricing.includedKm,
             extraKmRate: pricing.extraKmRate,
@@ -603,7 +605,9 @@ export const createDeskBooking = async (data) => {
     const settings = await prisma.systemSetting.findFirst()
     const { helmetAmount } = calculateHelmetAmount(settings || {}, helmetCount, durationHours)
 
-    const baseAmount = Number(pricing.price)
+    const amounts = resolvePackageAmounts(pricing)
+    const baseAmount = amounts.effectivePrice
+    const discountAmount = amounts.discountAmount
     const depositAmount = Number(pricing.depositAmount)
     const platformFee = settings?.platformFeeEnabled ? Number(settings.platformFee) || 0 : 0
     const subtotal = Number((baseAmount + platformFee + helmetAmount).toFixed(2))
@@ -626,7 +630,7 @@ export const createDeskBooking = async (data) => {
             paymentStatus: 'PAID',
             baseAmount,
             depositAmount,
-            discountAmount: 0,
+            discountAmount,
             totalAmount,
             includedKm: pricing.includedKm,
             extraKmRate: pricing.extraKmRate,
@@ -1397,6 +1401,8 @@ export const previewExtendBooking = async (bookingId, newReturnAtISO) => {
                   durationHours: p.durationHours,
                   includedKm: p.includedKm,
                   price: Number(p.price) || 0,
+                  listPrice: Number(p._listPrice ?? p._composedListPrice ?? p.price) || 0,
+                  discountAmount: Number(p.discountAmount ?? p._composedDiscountAmount ?? 0) || 0,
                   composed: Boolean(p._composed),
               }
             : null

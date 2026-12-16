@@ -140,10 +140,24 @@ export default function BookingSummary({
             <section className="mt-8">
                 <p className="text-[13px] font-bold uppercase text-rideon-blue">Pricing breakdown</p>
                 <div className="mt-4 space-y-4 text-[14px]">
+                    {Number(availability?.discountAmount) > 0 && (
+                        <PriceRow
+                            label="List price"
+                            value={money(availability?.listPrice ?? (Number(availability?.baseAmount || 0) + Number(availability?.discountAmount || 0)))}
+                            valueClassName="text-[#7a8bb0] line-through"
+                        />
+                    )}
                     <PriceRow
                         label={`Base amount${availability?.pricing?.packageName ? ` (${availability.pricing.packageName})` : ''}`}
                         value={money(availability?.baseAmount)}
                     />
+                    {Number(availability?.discountAmount) > 0 && (
+                        <PriceRow
+                            label="Package discount"
+                            value={`−${money(availability.discountAmount)}`}
+                            valueClassName="text-[#148a36]"
+                        />
+                    )}
                     <PriceRow label="Helmet" value={money(helmetAmount)} />
                     <PriceRow label="Platform fee" value={money(availability?.platformFee)} />
                     <PriceRow label="Subtotal" value={money(availability?.subtotal)} emphasized />

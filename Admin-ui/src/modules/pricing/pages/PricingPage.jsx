@@ -49,6 +49,7 @@ const EMPTY_FORM = {
   packageName: '',
   durationHours: 4,
   price: 0,
+  discountAmount: 0,
   includedKm: 0,
   extraKmRate: 0,
   depositAmount: 0,
@@ -134,6 +135,7 @@ export default function PricingPage() {
       packageName: row.packageName || row.name || '',
       durationHours: row.durationHours ?? 4,
       price: row.price ?? 0,
+      discountAmount: row.discountAmount ?? 0,
       includedKm: row.includedKm ?? 0,
       extraKmRate: row.extraKmRate ?? 0,
       depositAmount: row.depositAmount ?? 0,
@@ -161,10 +163,20 @@ export default function PricingPage() {
       setFormError('Price is required');
       return;
     }
+    const discountAmount = Number(form.discountAmount) || 0;
+    if (discountAmount < 0) {
+      setFormError('Discount cannot be negative');
+      return;
+    }
+    if (discountAmount > Number(form.price)) {
+      setFormError('Discount cannot be greater than full price');
+      return;
+    }
     const payload = {
       packageName: form.packageName.trim(),
       durationHours: Number(form.durationHours),
       price: Number(form.price),
+      discountAmount,
       includedKm: Number(form.includedKm) || 0,
       extraKmRate: Number(form.extraKmRate) || 0,
       depositAmount: Number(form.depositAmount) || 0,
@@ -213,11 +225,31 @@ export default function PricingPage() {
     {
       key: 'price',
       header: 'Price',
-      render: (r) => (
-        <span className="font-semibold text-primary-token">
-          {r.price != null ? `$${Number(r.price).toFixed(2)}` : '—'}
-        </span>
-      ),
+      render: (r) => {
+        const full = Number(r.price) || 0;
+        const disc = Number(r.discountAmount) || 0;
+        const offer = Math.max(0, full - disc);
+        if (disc > 0) {
+          return (
+            <div className="text-sm leading-tight">
+              <span className="text-muted line-through mr-1.5">
+                ₹{full.toLocaleString('en-IN')}
+              </span>
+              <span className="font-semibold text-primary-token">
+                ₹{offer.toLocaleString('en-IN')}
+              </span>
+              <div className="text-[11px] font-medium text-emerald-600">
+                −₹{disc.toLocaleString('en-IN')} off
+              </div>
+            </div>
+          );
+        }
+        return (
+          <span className="font-semibold text-primary-token">
+            ₹{full.toLocaleString('en-IN')}
+          </span>
+        );
+      },
     },
     {
       key: 'includedKm',
@@ -324,7 +356,19 @@ export default function PricingPage() {
               <span className="font-semibold text-sm text-primary-token">{r.packageName || `${r.durationHours}h`}</span>
               <StatusBadge status={r.isActive === false ? 'DISABLED' : 'AVAILABLE'} />
             </div>
-            <p className="text-sm text-secondary">₹{Number(r.price||0).toLocaleString('en-IN')} · {r.durationHours}h</p>
+            <p className="text-sm text-secondary">
+              {Number(r.discountAmount) > 0 ? (
+                <>
+                  <span className="line-through text-muted mr-1">₹{Number(r.price||0).toLocaleString('en-IN')}</span>
+                  <span className="font-semibold text-primary-token">
+                    ₹{Math.max(0, Number(r.price||0) - Number(r.discountAmount||0)).toLocaleString('en-IN')}
+                  </span>
+                </>
+              ) : (
+                <>₹{Number(r.price||0).toLocaleString('en-IN')}</>
+              )}
+              {' · '}{r.durationHours}h
+            </p>
           </MobileCard>
         ))}
       </MobileList>
@@ -420,9 +464,21 @@ export default function PricingPage() {
                   : null,
               ],
               [
-                'Price',
+                'Full price',
                 selected.price != null
-                  ? `$${Number(selected.price).toFixed(2)}`
+                  ? `₹${Number(selected.price).toLocaleString('en-IN')}`
+                  : null,
+              ],
+              [
+                'Discount',
+                Number(selected.discountAmount) > 0
+                  ? `₹${Number(selected.discountAmount).toLocaleString('en-IN')}`
+                  : '—',
+              ],
+              [
+                'Offer price',
+                selected.price != null
+                  ? `₹${Math.max(0, Number(selected.price) - (Number(selected.discountAmount) || 0)).toLocaleString('en-IN')}`
                   : null,
               ],
               [
@@ -432,13 +488,13 @@ export default function PricingPage() {
               [
                 'Extra Km Rate',
                 selected.extraKmRate != null
-                  ? `$${Number(selected.extraKmRate).toFixed(2)} / km`
+                  ? `₹${Number(selected.extraKmRate).toLocaleString('en-IN')} / km`
                   : null,
               ],
               [
                 'Deposit',
                 selected.depositAmount != null
-                  ? `$${Number(selected.depositAmount).toFixed(2)}`
+                  ? `₹${Number(selected.depositAmount).toLocaleString('en-IN')}`
                   : null,
               ],
               ['Display Order', selected.displayOrder],
@@ -536,7 +592,7 @@ export default function PricingPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-secondary mb-1.5">
-                Price (₹) <span className="text-danger">*</span>
+                Full price (₹) <span className="text-danger">*</span>
               </label>
               <Input
                 type="number"
@@ -550,6 +606,40 @@ export default function PricingPage() {
                   }))
                 }
               />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">
+                Discount amount (₹)
+              </label>
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.discountAmount}
+                onChange={(e) =>
+                  setForm((f) => ({
+                    ...f,
+                    discountAmount: parseFloat(e.target.value) || 0,
+                  }))
+                }
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">
+                Offer price
+              </label>
+              <div className="flex h-10 items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 text-sm font-semibold text-primary-token">
+                ₹{Math.max(0, (Number(form.price) || 0) - (Number(form.discountAmount) || 0)).toLocaleString('en-IN')}
+                {(Number(form.discountAmount) || 0) > 0 && (Number(form.price) || 0) > 0 && (
+                  <span className="ml-2 text-xs font-medium text-emerald-600">
+                    {Math.round(((Number(form.discountAmount) || 0) / (Number(form.price) || 1)) * 100)}% OFF
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-muted">Auto (full price − discount)</p>
             </div>
           </div>
 

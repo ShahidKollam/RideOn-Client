@@ -430,9 +430,23 @@ function PackageCard({ item }) {
                     {packageName(item)}
                 </p>
 
-                <p className="mt-0.5 text-lg font-extrabold tracking-tight text-rideon-dark transition-transform duration-300 group-hover:translate-x-0.5 sm:text-xl">
-                    {money(item.price)}
-                </p>
+                {Number(item.discountAmount) > 0 ? (
+                    <div className="mt-0.5">
+                        <p className="text-xs text-slate-400 line-through sm:text-[13px]">
+                            {money(item.price)}
+                        </p>
+                        <p className="flex items-baseline gap-1.5 text-lg font-extrabold tracking-tight text-rideon-dark transition-transform duration-300 group-hover:translate-x-0.5 sm:text-xl">
+                            {money(Math.max(0, Number(item.price) - Number(item.discountAmount)))}
+                            <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                −{money(item.discountAmount)}
+                            </span>
+                        </p>
+                    </div>
+                ) : (
+                    <p className="mt-0.5 text-lg font-extrabold tracking-tight text-rideon-dark transition-transform duration-300 group-hover:translate-x-0.5 sm:text-xl">
+                        {money(item.price)}
+                    </p>
+                )}
             </div>
 
             {/* -----------------------------------------------------

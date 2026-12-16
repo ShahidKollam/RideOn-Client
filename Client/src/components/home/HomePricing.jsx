@@ -330,17 +330,37 @@ export default function HomePricing() {
                                         </div>
                                     </div>
 
-                                    {/* Price */}
+                                    {/* Price (list + offer when package discount set) */}
                                     <div className="relative z-10 mt-8">
-                                        <div className="flex items-baseline gap-1">
-                                            <span className="text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] text-rideon-dark sm:text-[3rem]">
-                                                {money(pkg.price)}
-                                            </span>
-
-                                            <span className="text-base font-semibold text-slate-500 sm:text-lg">
-                                                {meta.unit}
-                                            </span>
-                                        </div>
+                                        {Number(pkg.discountAmount) > 0 ? (
+                                            <div className="space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-lg font-semibold text-slate-400 line-through sm:text-xl">
+                                                        {money(pkg.price)}
+                                                    </span>
+                                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                                                        −{money(pkg.discountAmount)}
+                                                    </span>
+                                                </div>
+                                                <div className="flex items-baseline gap-1">
+                                                    <span className="text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] text-rideon-dark sm:text-[3rem]">
+                                                        {money(Math.max(0, Number(pkg.price) - Number(pkg.discountAmount)))}
+                                                    </span>
+                                                    <span className="text-base font-semibold text-slate-500 sm:text-lg">
+                                                        {meta.unit}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-baseline gap-1">
+                                                <span className="text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] text-rideon-dark sm:text-[3rem]">
+                                                    {money(pkg.price)}
+                                                </span>
+                                                <span className="text-base font-semibold text-slate-500 sm:text-lg">
+                                                    {meta.unit}
+                                                </span>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Divider */}
