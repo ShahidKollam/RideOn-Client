@@ -812,7 +812,19 @@ export default function BookingPage() {
                                                 </p>
                                             </div>
                                         </div>
-                                        <div className="mt-4 rounded-lg border border-[#dbe6fa] bg-[#f7faff] px-4 py-3">
+                                        <div className={`mt-4 rounded-xl border px-4 py-3 ${Number(availability.discountAmount) > 0 ? 'border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50/70 shadow-sm shadow-orange-100' : 'border-[#dbe6fa] bg-[#f7faff]'}`}>
+                                            {Number(availability.discountAmount) > 0 && (
+                                                <div className="mb-2.5 flex items-center justify-between gap-3 rounded-lg border border-orange-200/80 bg-white/80 px-3 py-2">
+                                                    <div>
+                                                        <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-orange-700">Package offer applied</p>
+                                                        <p className="mt-0.5 text-xs text-slate-600">
+                                                            <span className="text-slate-400 line-through">{money(availability.listPrice ?? (Number(availability.baseAmount || 0) + Number(availability.discountAmount || 0)))}</span>
+                                                            <span className="ml-2 font-semibold text-orange-700">Save {money(availability.discountAmount)}</span>
+                                                        </p>
+                                                    </div>
+                                                    <strong className="shrink-0 text-lg font-extrabold text-orange-700 sm:text-xl">{money(availability.baseAmount)}</strong>
+                                                </div>
+                                            )}
                                             <div className="flex items-center justify-between text-xs text-[#40537e]">
                                                 <span>Subtotal + GST</span>
                                                 <span>
@@ -821,7 +833,7 @@ export default function BookingPage() {
                                             </div>
                                             <div className="mt-2 flex items-center justify-between">
                                                 <span className="text-sm font-semibold">Total amount</span>
-                                                <strong className="text-xl text-rideon-blue">
+                                                <strong className={`text-xl ${Number(availability.discountAmount) > 0 ? 'text-orange-700' : 'text-rideon-blue'}`}>
                                                     {money(availability.totalAmountWithHelmet ?? availability.totalAmount)}
                                                 </strong>
                                             </div>

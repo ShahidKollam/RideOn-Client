@@ -218,6 +218,7 @@ export default function HomePricing() {
                             )
 
                             const isPopular = hours === 12
+                            const hasDiscount = Number(pkg.discountAmount) > 0
 
                             return (
                                 <article
@@ -239,7 +240,9 @@ export default function HomePricing() {
                                         sm:p-7
                                         lg:p-8
                                         ${
-                                            isPopular
+                                            hasDiscount
+                                                ? 'border-orange-200 bg-gradient-to-b from-white via-white to-orange-50 shadow-[0_14px_38px_rgba(234,112,24,0.12)] hover:border-orange-300 hover:shadow-[0_20px_46px_rgba(234,112,24,0.18)]'
+                                                : isPopular
                                                 ? 'border-rideon-green/30 bg-gradient-to-b from-white via-white to-rideon-green/10 shadow-[0_14px_38px_rgba(76,175,80,0.12)] hover:border-rideon-green/45 hover:shadow-[0_20px_46px_rgba(76,175,80,0.18)]'
                                                 : 'border-rideon-blue/15 bg-gradient-to-b from-white via-white to-rideon-blue/8 shadow-[0_12px_32px_rgba(29,140,248,0.08)] hover:border-rideon-blue/25 hover:shadow-[0_18px_42px_rgba(29,140,248,0.15)]'
                                         }
@@ -258,7 +261,9 @@ export default function HomePricing() {
                                             duration-500
                                             group-hover:scale-110
                                             ${
-                                                isPopular
+                                                hasDiscount
+                                                    ? 'bg-orange-500/[0.09]'
+                                                    : isPopular
                                                     ? 'bg-rideon-green/[0.09]'
                                                     : 'bg-rideon-blue/[0.08]'
                                             }
@@ -275,7 +280,9 @@ export default function HomePricing() {
                                             size-44
                                             rounded-full
                                             ${
-                                                isPopular
+                                                hasDiscount
+                                                    ? 'bg-orange-500/[0.10]'
+                                                    : isPopular
                                                     ? 'bg-rideon-green/[0.10]'
                                                     : 'bg-rideon-blue/[0.09]'
                                             }
@@ -332,23 +339,30 @@ export default function HomePricing() {
 
                                     {/* Price (list + offer when package discount set) */}
                                     <div className="relative z-10 mt-8">
-                                        {Number(pkg.discountAmount) > 0 ? (
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-lg font-semibold text-slate-400 line-through sm:text-xl">
-                                                        {money(pkg.price)}
+                                        {hasDiscount ? (
+                                            <div className="rounded-2xl border border-orange-200/90 bg-white/85 p-4 shadow-[0_8px_22px_rgba(234,112,24,0.08)]">
+                                                <div className="mb-2 flex items-center justify-between gap-2">
+                                                    <span className="inline-flex items-center rounded-full bg-orange-500 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.09em] text-white shadow-sm">
+                                                        Special offer
                                                     </span>
-                                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
-                                                        −{money(pkg.discountAmount)}
+                                                    <span className="text-xs font-bold text-orange-700">
+                                                        Save {money(pkg.discountAmount)}
+                                                    </span>
+                                                </div>
+                                                <div className="space-y-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-base font-semibold text-slate-400 line-through sm:text-lg">
+                                                        {money(pkg.price)}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-baseline gap-1">
-                                                    <span className="text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] text-rideon-dark sm:text-[3rem]">
+                                                    <span className="text-[2.75rem] font-extrabold leading-none tracking-[-0.04em] text-orange-700 sm:text-[3rem]">
                                                         {money(Math.max(0, Number(pkg.price) - Number(pkg.discountAmount)))}
                                                     </span>
                                                     <span className="text-base font-semibold text-slate-500 sm:text-lg">
                                                         {meta.unit}
                                                     </span>
+                                                </div>
                                                 </div>
                                             </div>
                                         ) : (
