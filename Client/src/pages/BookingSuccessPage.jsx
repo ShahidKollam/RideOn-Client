@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { CheckCircle2, Clock3, IndianRupee, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import LicensePolicyNotice from '@/components/bookings/LicensePolicyNotice'
 import { formatDisplayDateTime } from '@/lib/dateFormat'
 import { getBooking } from '@/services/bookingService'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
@@ -69,6 +70,7 @@ export default function BookingSuccessPage() {
                         </div>
                     </div>
                 )}
+                <LicensePolicyNotice variant="short" className="mt-5 text-left" />
                 <div className="mt-7 grid gap-3 sm:grid-cols-2">
                     <Button variant="outline" className="border-rideon-blue text-rideon-blue" asChild>
                         <Link to="/booking">Book another ride</Link>
