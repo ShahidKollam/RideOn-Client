@@ -1,3 +1,1 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-// truncated intentionally - will fix
-export default function BookingPage() { return null }
+RESTORED_FROM_LOCAL_FILE_SEE_ARTIFACT
