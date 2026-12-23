@@ -563,37 +563,124 @@ export default function BikesPage() {
                   : null,
               ],
               ['Campus', selected.campus?.name || selected.campusName],
-              ['Created', selected.createdAt ? new Date(selected.createdAt).toLocaleString() : null],
-            ].map(([label, val]) =>
-              val != null && val !== '' ? (
-                <div key={label} className="flex justify-between gap-4 border-b border-token pb-2">
-                  <span className="text-muted">{label}</span>
-                  <span className="text-primary-token font-medium text-right">{String(val)}</span>
-                </div>
-              ) : null
-            )}
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="flex justify-between gap-4 border-b border-token pb-2.5"
+              >
+                <span className="text-muted">{label}</span>
+                <span className="font-medium text-primary-token text-right">
+                  {value ?? '—'}
+                </span>
+              </div>
+            ))}
           </div>
         )}
       </Drawer>
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit bike' : 'Add bike'}>
-        <form onSubmit={handleSubmit} className="space-y-3">
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'Edit bike' : 'Add bike'}
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
           {formError && <p className="text-sm text-red-500">{formError}</p>}
-          {!editing && (
-            <>
-              <Input label="Campus ID" value={form.campusId} onChange={(e) => setForm({ ...form, campusId: e.target.value })} required />
-              <Input label="Registration number" value={form.registrationNumber} onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })} required />
-            </>
-          )}
-          <Input label="Bike number" value={form.bikeNumber} onChange={(e) => setForm({ ...form, bikeNumber: e.target.value })} />
-          <Input label="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <Input label="Brand" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
-          <Input label="Model" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
-          <Input label="Year" type="number" value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })} />
-          <Input label="Color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} />
-          <Input label="Odometer" type="number" value={form.currentOdometer} onChange={(e) => setForm({ ...form, currentOdometer: e.target.value })} />
-          <Input label="Image URLs (comma-separated)" value={form.imageUrls} onChange={(e) => setForm({ ...form, imageUrls: e.target.value })} />
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+            {!editing && (
+              <>
+                <div>
+                  <label className="block text-sm font-medium text-secondary mb-1.5">
+                    Campus ID <span className="text-danger">*</span>
+                  </label>
+                  <Input
+                    value={form.campusId}
+                    onChange={(e) => setForm({ ...form, campusId: e.target.value })}
+                    placeholder="Campus UUID"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-secondary mb-1.5">
+                    Registration number <span className="text-danger">*</span>
+                  </label>
+                  <Input
+                    value={form.registrationNumber}
+                    onChange={(e) => setForm({ ...form, registrationNumber: e.target.value })}
+                    placeholder="e.g. KL-02-AB-1234"
+                    required
+                  />
+                </div>
+              </>
+            )}
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Bike number</label>
+              <Input
+                value={form.bikeNumber}
+                onChange={(e) => setForm({ ...form, bikeNumber: e.target.value })}
+                placeholder="Internal bike number"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Name</label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Display name"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Brand</label>
+              <Input
+                value={form.brand}
+                onChange={(e) => setForm({ ...form, brand: e.target.value })}
+                placeholder="e.g. Honda"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Model</label>
+              <Input
+                value={form.model}
+                onChange={(e) => setForm({ ...form, model: e.target.value })}
+                placeholder="e.g. Activa"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Year</label>
+              <Input
+                type="number"
+                value={form.year}
+                onChange={(e) => setForm({ ...form, year: e.target.value })}
+                placeholder="e.g. 2024"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Color</label>
+              <Input
+                value={form.color}
+                onChange={(e) => setForm({ ...form, color: e.target.value })}
+                placeholder="e.g. Black"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-secondary mb-1.5">Odometer</label>
+              <Input
+                type="number"
+                value={form.currentOdometer}
+                onChange={(e) => setForm({ ...form, currentOdometer: e.target.value })}
+                placeholder="km"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium text-secondary mb-1.5">Image URLs (comma-separated)</label>
+              <Input
+                value={form.imageUrls}
+                onChange={(e) => setForm({ ...form, imageUrls: e.target.value })}
+                placeholder="https://..., https://..."
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
             <Button type="submit" variant="primary" disabled={saveMut.isPending}>{saveMut.isPending ? 'Saving…' : 'Save'}</Button>
           </div>

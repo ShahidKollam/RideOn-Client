@@ -1,5 +1,7 @@
 import { CalendarDays, Check, Clock3, Gauge, Info, MapPin, Settings2 } from 'lucide-react'
 
+import LicensePolicyNotice from '@/components/bookings/LicensePolicyNotice'
+
 const emptyValue = '\u2014'
 const formatDateTime = (value) =>
     value
@@ -67,7 +69,6 @@ export default function BookingSummary({
         availability?.gstPercentage !== undefined ? `GST (${availability.gstPercentage}%)` : 'GST'
     const helmetAmount = availability ? (availability.helmetAmount ?? 0) : undefined
 
-    // Prefer create-order pricing when present; else check-availability amounts
     const pricing = orderPricing || availability
 
     const outstandingLateAmount = Number(
@@ -75,13 +76,11 @@ export default function BookingSummary({
     )
     const hasOutstanding = outstandingLateAmount > 0
 
-    // Rental total for THIS booking only (no outstanding)
     const rentalTotal =
         pricing?.rentalAmount ??
         availability?.totalAmountWithHelmet ??
         availability?.totalAmount
 
-    // What customer pays: rental + outstanding (backend total when provided)
     const payableTotal = hasOutstanding
         ? (pricing?.totalAmount ??
            pricing?.amount ??
@@ -179,7 +178,6 @@ export default function BookingSummary({
                         }
                     />
 
-                    {/* Only when backend returns outstanding > 0 */}
                     {hasOutstanding && (
                         <PriceRow
                             label="Previous outstanding"
@@ -238,7 +236,10 @@ export default function BookingSummary({
                     </div>
                 </div>
             </section>
-            <div className="mt-6 flex items-center gap-4 rounded-lg border border-[#e5edf9] bg-[#f7faff] px-5 py-3 text-[13px] text-[#40537e]">
+
+            <LicensePolicyNotice className="mt-6" />
+
+            <div className="mt-4 flex items-center gap-4 rounded-lg border border-[#e5edf9] bg-[#f7faff] px-5 py-3 text-[13px] text-[#40537e]">
                 <Info className="size-5 shrink-0 text-rideon-blue" />
                 You can cancel while payment is pending.
             </div>

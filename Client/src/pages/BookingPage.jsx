@@ -18,6 +18,7 @@ import {
 import { Link, useNavigate } from 'react-router-dom'
 
 import BookingSummary from '@/components/bookings/BookingSummary'
+import LicensePolicyNotice from '@/components/bookings/LicensePolicyNotice'
 import { Button } from '@/components/ui/button'
 import FullPageLoader from '@/components/ui/FullPageLoader'
 import { ErrorState, SkeletonCard } from '@/components/ui/PageStates'
@@ -673,6 +674,7 @@ export default function BookingPage() {
                                                 </span>
                                             </div>
                                         </div>
+                                        <LicensePolicyNotice className="mt-4" />
                                         <div className="mt-4 flex flex-col gap-3 rounded-xl border border-blue-100 bg-[#f4f8ff] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4">
                                             <div className="flex min-w-0 items-start gap-3">
                                                 <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-rideon-blue/10 text-rideon-blue">
@@ -905,7 +907,7 @@ export default function BookingPage() {
                                         <Link to="/cancellation-policy" className="font-semibold text-rideon-blue underline underline-offset-2 hover:text-rideon-blue/80">
                                             Cancellation Policy
                                         </Link>
-                                        .
+                                        . Your own valid driving licence must be on this account; only the account holder may collect and ride. No refund if these requirements are not met.
                                     </p>
                                 </div>
                             </div>
@@ -935,6 +937,7 @@ export default function BookingPage() {
             </div>
             {availability?.available && (
                 <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden">
+                    <LicensePolicyNotice variant="compact" className="mb-3" />
                     <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-blue-100 bg-[#f4f8ff] px-3 py-2.5">
                         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-rideon-blue/10 text-rideon-blue">
                             <ShieldCheck className="size-4" strokeWidth={2} />
