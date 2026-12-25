@@ -56,6 +56,7 @@ export default function BookingSummary({
     orderPricing,
     status = 'AVAILABLE',
     className = '',
+    showLicense = true,
 }) {
     const image = vehicle?.imageUrls?.[0]
     const name =
@@ -237,12 +238,7 @@ export default function BookingSummary({
                 </div>
             </section>
 
-            <LicensePolicyNotice className="mt-6" />
-
-            <div className="mt-4 flex items-center gap-4 rounded-lg border border-[#e5edf9] bg-[#f7faff] px-5 py-3 text-[13px] text-[#40537e]">
-                <Info className="size-5 shrink-0 text-rideon-blue" />
-                You can cancel while payment is pending.
-            </div>
+            {showLicense ? <LicensePolicyNotice className="mt-6" /> : null}
         </aside>
     )
 }
