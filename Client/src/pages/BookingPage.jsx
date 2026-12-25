@@ -907,7 +907,7 @@ export default function BookingPage() {
                                         <Link to="/cancellation-policy" className="font-semibold text-rideon-blue underline underline-offset-2 hover:text-rideon-blue/80">
                                             Cancellation Policy
                                         </Link>
-                                        . Your own valid driving licence must be on this account; only the account holder may collect and ride. No refund if these requirements are not met.
+                                        .
                                     </p>
                                 </div>
                             </div>
@@ -976,37 +976,51 @@ export default function BookingPage() {
             )}
             {summaryOpen && (
                 <div
-                    className="fixed inset-0 z-[60] flex items-end bg-slate-950/30 p-0 md:hidden"
+                    className="fixed inset-0 z-[60] flex items-end bg-slate-950/40 p-0 md:hidden"
                     role="dialog"
                     aria-modal="true"
                     aria-label="Booking details"
                     onMouseDown={() => setSummaryOpen(false)}
                 >
                     <div
-                        className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-6 shadow-2xl"
+                        className="flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl"
                         onMouseDown={(event) => event.stopPropagation()}
                     >
-                        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300" />
-                        <div className="mb-3 flex items-center justify-between">
-                            <h2 className="text-lg font-bold">Booking details</h2>
-                            <button
-                                type="button"
-                                aria-label="Close booking details"
-                                onClick={() => setSummaryOpen(false)}
-                                className="rounded-md p-1 text-[#081440]"
-                            >
-                                <X className="size-5" />
-                            </button>
+                        <div className="sticky top-0 z-10 shrink-0 border-b border-slate-100 bg-white px-4 pb-3 pt-2">
+                            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" />
+                            <div className="flex items-center justify-between gap-3">
+                                <h2 className="text-lg font-bold text-[#0b1742]">Booking details</h2>
+                                <button
+                                    type="button"
+                                    aria-label="Close booking details"
+                                    onClick={() => setSummaryOpen(false)}
+                                    className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#081440] transition hover:bg-slate-100 active:scale-95"
+                                >
+                                    <X className="size-5" strokeWidth={2.25} />
+                                </button>
+                            </div>
                         </div>
-                        <BookingSummary
-                            className="border-0 p-0 shadow-none"
-                            vehicle={vehicle}
-                            pickupAt={pickupAt?.toISOString()}
-                            returnAt={returnAt?.toISOString()}
-                            availability={availability}
-                            orderPricing={orderPricing}
-                            status={availability?.available ? 'AVAILABLE' : undefined}
-                        />
+                        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                            <BookingSummary
+                                className="border-0 p-0 shadow-none"
+                                vehicle={vehicle}
+                                pickupAt={pickupAt?.toISOString()}
+                                returnAt={returnAt?.toISOString()}
+                                availability={availability}
+                                orderPricing={orderPricing}
+                                status={availability?.available ? 'AVAILABLE' : undefined}
+                            />
+                        </div>
+                        <div className="shrink-0 border-t border-slate-100 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setSummaryOpen(false)}
+                                className="h-11 w-full rounded-xl border-slate-200 text-[15px] font-semibold text-[#0b1742]"
+                            >
+                                Close
+                            </Button>
+                        </div>
                     </div>
                 </div>
             )}
