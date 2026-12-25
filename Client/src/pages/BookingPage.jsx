@@ -1,1 +1,1 @@
-PLACEHOLDER_BOOKING
+LOAD_FROM_/tmp/BookingPage.jsx
