@@ -54,6 +54,15 @@ const EMPTY_FORM = {
   imageUrls: '',
 };
 
+// Same campus list used by Reserve Ride — maps name → id for the API.
+const CAMPUSES = [
+  {
+    id: 'cmr5yu5r70000vhicku98sn2n',
+    name: 'NIT Calicut',
+    location: 'Kozhikode, Kerala',
+  },
+];
+
 export default function BikesPage() {
   const { hasPermission } = useAuth();
   const toast = useToast();
@@ -213,7 +222,8 @@ export default function BikesPage() {
 
   function openCreate() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    const defaultCampusId = CAMPUSES.length === 1 ? CAMPUSES[0].id : '';
+    setForm({ ...EMPTY_FORM, campusId: defaultCampusId });
     setFormError('');
     setModalOpen(true);
   }
@@ -240,7 +250,7 @@ export default function BikesPage() {
     e.preventDefault();
     setFormError('');
     if (!editing && !form.campusId.trim()) {
-      setFormError('Campus ID is required');
+      setFormError('Please select a campus');
       return;
     }
     if (!editing && !form.registrationNumber.trim()) {
@@ -591,14 +601,21 @@ export default function BikesPage() {
               <>
                 <div>
                   <label className="block text-sm font-medium text-secondary mb-1.5">
-                    Campus ID <span className="text-danger">*</span>
+                    Campus <span className="text-danger">*</span>
                   </label>
-                  <Input
+                  <Select
                     value={form.campusId}
                     onChange={(e) => setForm({ ...form, campusId: e.target.value })}
-                    placeholder="Campus UUID"
                     required
-                  />
+                    className="w-full"
+                  >
+                    <option value="">Select campus</option>
+                    {CAMPUSES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}{c.location ? ` — ${c.location}` : ''}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-secondary mb-1.5">

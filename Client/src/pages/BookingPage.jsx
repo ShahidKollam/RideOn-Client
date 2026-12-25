@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
     ArrowLeft,
@@ -843,9 +844,9 @@ export default function BookingPage() {
                                         <button
                                             type="button"
                                             onClick={() => setSummaryOpen(true)}
-                                            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#a9c9ff] py-3 text-sm font-semibold text-rideon-blue"
+                                            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#a9c9ff] bg-[#f7faff] py-3 text-sm font-semibold text-rideon-blue active:scale-[0.99]"
                                         >
-                                            View booking details <ChevronDown className="size-4" />
+                                            Open booking summary <ChevronDown className="size-4" />
                                         </button>
                                     </>
                                 ) : (
@@ -907,7 +908,7 @@ export default function BookingPage() {
                                         <Link to="/cancellation-policy" className="font-semibold text-rideon-blue underline underline-offset-2 hover:text-rideon-blue/80">
                                             Cancellation Policy
                                         </Link>
-                                        . Your own valid driving licence must be on this account; only the account holder may collect and ride. No refund if these requirements are not met.
+                                        .
                                     </p>
                                 </div>
                             </div>
@@ -935,34 +936,36 @@ export default function BookingPage() {
                     />
                 </div>
             </div>
-            {availability?.available && (
-                <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden">
-                    <LicensePolicyNotice variant="compact" className="mb-3" />
-                    <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-blue-100 bg-[#f4f8ff] px-3 py-2.5">
-                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-rideon-blue/10 text-rideon-blue">
-                            <ShieldCheck className="size-4" strokeWidth={2} />
+            {availability?.available && !summaryOpen && (
+                <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_rgba(15,23,42,0.1)] backdrop-blur md:hidden">
+                    <button
+                        type="button"
+                        onClick={() => setSummaryOpen(true)}
+                        className="mb-2.5 flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#f7faff] px-3.5 py-3 text-left active:scale-[0.99]"
+                        aria-expanded={false}
+                    >
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#7a8bb0]">
+                                Total payable
+                            </p>
+                            <p className="mt-0.5 text-[20px] font-extrabold leading-none text-rideon-blue">
+                                {money(
+                                    availability.totalAmountWithHelmet ??
+                                        availability.totalAmount
+                                )}
+                            </p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold text-rideon-blue shadow-sm ring-1 ring-[#c9dbff]">
+                            Booking details
+                            <ChevronDown className="size-4" />
                         </span>
-                        <p className="text-[11px] leading-4 text-slate-600">
-                            By continuing, you agree to RideOn&apos;s{' '}
-                            <Link to="/terms" className="font-semibold text-rideon-blue underline underline-offset-2">
-                                Terms &amp; Conditions
-                            </Link>
-                            ,{' '}
-                            <Link to="/cancellation-policy" className="font-semibold text-rideon-blue underline underline-offset-2">
-                                Cancellation Policy
-                            </Link>
-                            , and{' '}
-                            <Link to="/privacy" className="font-semibold text-rideon-blue underline underline-offset-2">
-                                Privacy Policy
-                            </Link>
-                            .
-                        </p>
-                    </div>
+                    </button>
+                    <LicensePolicyNotice variant="compact" className="mb-2.5" />
                     <Button
                         type="button"
                         onClick={submitBooking}
                         disabled={submitting || checkingAvailability}
-                        className="h-10 w-full rounded-lg bg-[#0764f5] text-[14px] font-semibold text-white hover:bg-[#075be0]"
+                        className="h-11 w-full rounded-xl bg-[#0764f5] text-[15px] font-semibold text-white hover:bg-[#075be0]"
                     >
                         {submitting ? (
                             'Processing payment…'
@@ -976,37 +979,72 @@ export default function BookingPage() {
             )}
             {summaryOpen && (
                 <div
-                    className="fixed inset-0 z-[60] flex items-end bg-slate-950/30 p-0 md:hidden"
+                    className="fixed inset-0 z-[60] flex items-end bg-slate-950/45 p-0 md:hidden"
                     role="dialog"
                     aria-modal="true"
                     aria-label="Booking details"
                     onMouseDown={() => setSummaryOpen(false)}
                 >
                     <div
-                        className="max-h-[88vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-6 shadow-2xl"
+                        className="flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl"
                         onMouseDown={(event) => event.stopPropagation()}
                     >
-                        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300" />
-                        <div className="mb-3 flex items-center justify-between">
-                            <h2 className="text-lg font-bold">Booking details</h2>
+                        <div className="shrink-0 border-b border-slate-100 bg-white px-4 pb-3 pt-2">
+                            <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300" />
+                            <div className="flex items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-lg font-bold text-[#0b1742]">Booking details</h2>
+                                    <p className="text-[12px] text-[#7a8bb0]">Review price, times and rules</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    aria-label="Close booking details"
+                                    onClick={() => setSummaryOpen(false)}
+                                    className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-[#081440] transition hover:bg-slate-100 active:scale-95"
+                                >
+                                    <X className="size-5" strokeWidth={2.25} />
+                                </button>
+                            </div>
+                        </div>
+                        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                            <BookingSummary
+                                className="border-0 p-0 shadow-none"
+                                vehicle={vehicle}
+                                pickupAt={pickupAt?.toISOString()}
+                                returnAt={returnAt?.toISOString()}
+                                availability={availability}
+                                orderPricing={orderPricing}
+                                status={availability?.available ? 'AVAILABLE' : undefined}
+                                showLicense={false}
+                            />
+                        </div>
+                        <div className="shrink-0 space-y-2 border-t border-slate-100 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                            <LicensePolicyNotice variant="compact" />
+                            <Button
+                                type="button"
+                                onClick={() => {
+                                    setSummaryOpen(false)
+                                    submitBooking()
+                                }}
+                                disabled={submitting || checkingAvailability}
+                                className="h-11 w-full rounded-xl bg-[#0764f5] text-[15px] font-semibold text-white hover:bg-[#075be0]"
+                            >
+                                {submitting ? (
+                                    'Processing payment…'
+                                ) : (
+                                    <>
+                                        Continue to payment <ArrowRight className="size-[18px]" />
+                                    </>
+                                )}
+                            </Button>
                             <button
                                 type="button"
-                                aria-label="Close booking details"
                                 onClick={() => setSummaryOpen(false)}
-                                className="rounded-md p-1 text-[#081440]"
+                                className="h-10 w-full rounded-xl text-[14px] font-semibold text-[#40537e]"
                             >
-                                <X className="size-5" />
+                                Collapse details
                             </button>
                         </div>
-                        <BookingSummary
-                            className="border-0 p-0 shadow-none"
-                            vehicle={vehicle}
-                            pickupAt={pickupAt?.toISOString()}
-                            returnAt={returnAt?.toISOString()}
-                            availability={availability}
-                            orderPricing={orderPricing}
-                            status={availability?.available ? 'AVAILABLE' : undefined}
-                        />
                     </div>
                 </div>
             )}
